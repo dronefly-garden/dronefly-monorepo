@@ -6,6 +6,19 @@ doc. Bigger efforts get their own file in this directory. Implemented items move
 
 ## Parked
 
+### Point the host checkouts' origins at `dronefly-garden`
+
+**Recorded 2026-12-27.** The monorepo and the Red fork moved to `dronefly-garden` (see
+Done). The dev workspace's remotes are updated; production and the standby still say
+`synrg/...`, which redirects but is not canonical, and the checkouts are `redbot`-owned on
+both hosts (no passwordless sudo from `synrg`). Do both hosts in one go - `check_standby`
+compares origin strings between them:
+
+```
+sudo -u redbot git -C /home/redbot/dronefly-monorepo remote set-url origin https://github.com/dronefly-garden/dronefly-monorepo.git
+sudo -u redbot git -C /home/redbot/Red-DiscordBot remote set-url origin https://github.com/dronefly-garden/Red-DiscordBot.git
+```
+
 ### Restore `inatcog`'s Red Downloader install (planned for Red 3.6)
 
 **Recorded 2026-12-27.** The README/INSTALL now say the cog cannot be installed with
@@ -417,6 +430,38 @@ words: UNQUOTED_WORD (WS UNQUOTED_WORD)*
 
 ## Done
 
+### `dronefly-monorepo` and the Red fork moved to `dronefly-garden`
+
+**Done 2026-12-27.** Both were transferred from `synrg` (`gh api -X POST
+repos/synrg/<repo>/transfer -f new_owner=dronefly-garden`): the monorepo is what production
+runs from and what `setup.sh` clones, and the fork is part of the bot's dependency chain
+(its aiohttp/filelock/Python pins), so neither is a developer-only artefact. The fork kept
+its parent (`Cog-Creators/Red-DiscordBot`) and its `dronefly/3.5` default branch, and
+Dependabot alerts stayed on. The old `synrg/...` URLs redirect, and those names are retired
+so nobody can reclaim them.
+
+Updated in the same round: `dronefly` `993b2bd` (`setup.sh` `MONOREPO_SLUG` / `FORK_SLUG`
+defaults and comment, `.github/workflows/tests.yml`, `CONTRIBUTING.md`);
+`dronefly-monorepo` (`.clinerules` - the "personal workspace" bullet, the release-rule
+clause about moving the material under the project, the fork slug -
+`.github/workflows/deps.yml`, the setup.sh Done entry's slug, and a new `README.md`: the
+repo had none); `dronefly-doc` `5a4df2e` (`.github/workflows/docs.yml`); `Red-DiscordBot`
+`c396ac1b` (`_fork_info.py`: `FORK_REPO`, which `,info` prints, and the docstring;
+`tests/core/test_fork_info.py` 11 passed).
+
+**Still to do, and it needs the `redbot` account** (no passwordless sudo from `synrg`; the
+host checkouts are `redbot`-owned on both hosts): point the origin URLs at the new
+repositories on `bgpc` **and** on the standby. `check_standby` compares origin strings
+between the hosts, so do both in one go:
+
+```
+sudo -u redbot git -C /home/redbot/dronefly-monorepo remote set-url origin https://github.com/dronefly-garden/dronefly-monorepo.git
+sudo -u redbot git -C /home/redbot/Red-DiscordBot remote set-url origin https://github.com/dronefly-garden/Red-DiscordBot.git
+```
+
+Until then both hosts still say `synrg/...` (which redirects) and `check_standby` passes
+because both are equally outdated. The dev workspace's remotes are updated.
+
 ### `dronefly/setup.sh`: init/update/status/sync instead of a one-shot generator
 
 **Done 2026-12-27.** The old script only built a monorepo from nothing, and its generated
@@ -425,7 +470,7 @@ root had gone stale (its `pyproject.toml` still pointed `pyinaturalist` at `main
 written over tracked files. It is now a small subcommand script that treats the
 `dronefly-monorepo` checkout as the authority and clones it instead of generating it:
 
-- `init` (default) - clone `synrg/dronefly-monorepo` and whichever siblings are missing
+- `init` (default) - clone `dronefly-garden/dronefly-monorepo` and whichever siblings are missing
   (`dronefly-{core,discord,cli,miner,doc,bots}`, `Red-DiscordBot` from the fork branch
   `dronefly/3.5`), then `uv sync --locked`, `pre-commit install` and per-checkout VS Code
   settings (only where none exist, and never a file git tracks - `dronefly-miner` tracks

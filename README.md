@@ -1,0 +1,51 @@
+# dronefly-monorepo
+
+The Dronefly workspace: the root `pyproject.toml` and `uv.lock` that pin the whole suite,
+the rules for working across it (`.clinerules`), the dependency-health check, and the notes
+that span more than one repository.
+
+Development and production use the same layout - this checkout beside its siblings, with
+one virtualenv in `.venv`:
+
+| checkout | what it is |
+|---|---|
+| `../dronefly` | the Red cogs (`inatcog`, `ebirdcog`) and the bot's `pyproject.toml` |
+| `../dronefly-core` | iNaturalist services, workspace storage, query parsers |
+| `../dronefly-discord` | Discord helpers for Red and discord.py bots |
+| `../dronefly-cli` | command-line frontend |
+| `../dronefly-miner` | taxon autocomplete database builder |
+| `../dronefly-doc` | documentation site (Read the Docs) |
+| `../dronefly-bots` | operations: checklists, backup and standby scripts, systemd units |
+| `../Red-DiscordBot` | our fork of Red (`dronefly-garden/Red-DiscordBot`, branch `dronefly/3.5`) |
+
+## Getting the workspace
+
+From a `dronefly` checkout, `./setup.sh` clones this repository and whichever siblings are
+missing, syncs `dronefly-monorepo/.venv` with `uv sync --locked`, and installs the git hooks.
+[CONTRIBUTING.md](https://github.com/dronefly-garden/dronefly/blob/main/CONTRIBUTING.md) has
+the workspace layout and the dev loop,
+[INSTALL.md](https://github.com/dronefly-garden/dronefly/blob/main/INSTALL.md) has running a
+bot from it (`[p]addpath` the `dronefly` checkout - there is no Downloader install for the
+0.7 cog yet).
+
+## Running the bots from it
+
+Production runs the bots out of this checkout:
+
+```
+uv run --directory /home/redbot/dronefly-monorepo redbot <Instance>
+```
+
+and under systemd with `dronefly-bots/systemd/red@.service`. `dronefly-bots/README.md` and
+`docs/tasks/hosts.md` hold the deployment and failover notes.
+
+## What lives here
+
+- `pyproject.toml`, `uv.lock` - the workspace root: path sources for the siblings, the
+  shared dependency groups, the security floors (`[tool.uv] constraint-dependencies`) and
+  the prerelease setting.
+- `.clinerules` - how to work in these repositories: versioning, tests, the Red fork, the
+  workspace database invariants.
+- `scripts/dep_health.py`, `deps-allowlist.toml` - the dependency checks that run in CI
+  (`.github/workflows/deps.yml`).
+- `docs/` - the cross-repo planning and design notes.

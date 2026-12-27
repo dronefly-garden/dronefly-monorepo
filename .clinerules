@@ -49,18 +49,18 @@
   every repo: the `feature/core-writable-workspace` staging branches were merged by the 0.7
   cutover (2026-12-27) and the branches deleted. The pre-commit hooks, the test suites and
   `uv lock --check` are the safeguards, and they still apply.
-- **This monorepo is a personal workspace.** It lives under `synrg/`, not `dronefly-garden/`,
-  deliberately: there is no plan yet for keeping this material under the project, and being
-  on a personal account marks it as less ready than the components. Its `main` carries the
-  docs and is advanced directly like the siblings.
+- **This monorepo and the Red fork are part of the project, not personal bits.** Both moved
+  from `synrg/` to `dronefly-garden/` on 2026-12-27: production runs from a checkout of the
+  monorepo, and `dronefly`'s `setup.sh` clones it, so neither is a developer-only artefact.
+  Their `main` branches (the fork's `dronefly/3.5`) are advanced directly like the siblings.
 - **Take care with live data and live bots.** The repos having no users does not make a
   host's instance data disposable, and the bots do have users: back up before touching the
   real bots (`bin/backup_redbot`), prove a release on Apis/CuckooBee with the checklists
   first, and keep destructive history rewrites to our own forks, with a lease pinned to the
   old SHA.
-- **This changes when the project nears a release**: then reintroduce review, set
-  `auto_allow = false` in `deps-allowlist.toml`, and move the monorepo's material under
-  the project. Update this section in the same change.
+- **This changes when the project nears a release**: then reintroduce review and set
+  `auto_allow = false` in `deps-allowlist.toml`. (The monorepo and the Red fork moved under
+  `dronefly-garden/` on 2026-12-27, ahead of that.) Update this section in the same change.
 
 ## Environment: version floors come from our code, not Red's minimum
 - **Policy:** set `requires-python` from what our code and dependencies actually
@@ -164,7 +164,7 @@
   are LF — the `mixed-line-ending` hook is the backstop, not black.
 
 ## Red fork
-- Red comes from **our fork**: `synrg/Red-DiscordBot` branch `dronefly/3.5`, a
+- Red comes from **our fork**: `dronefly-garden/Red-DiscordBot` branch `dronefly/3.5`, a
   sibling checkout resolved by path from `dronefly/pyproject.toml`
   (`Red-DiscordBot = { path = "../Red-DiscordBot", editable = true }`). Production
   deploys therefore need `/home/redbot/Red-DiscordBot` on `dronefly/3.5` too.
