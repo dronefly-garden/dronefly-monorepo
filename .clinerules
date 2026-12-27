@@ -77,8 +77,9 @@
 - `dronefly` (the bot) declares `>=3.11.5,<3.15` and CI tests **3.11-3.14**, like
   the libraries: Red's own suite passes on all four in our fork. The deployed
   interpreter stays 3.11 until production moves.
-- `dronefly-doc` stays 3.11-only for now: it depends on the bot from `git@main` and
-  its lock is frozen; widen it when that lock is refreshed.
+- `dronefly-doc` declares `>=3.11.5,<3.15` and CI tests **3.11-3.14**, like the rest of
+  the set: it takes the bot from the sibling checkout (`../dronefly`, a path source) and
+  its CI checks the siblings out next to it, like `dronefly-cli` does for `dronefly-core`.
 - There is exactly one environment: `dronefly-monorepo/.venv`. The sibling repos (`dronefly`,
   `dronefly-core`, `dronefly-discord`, `dronefly-miner`, `dronefly-cli`) are installed editable, so
   `dronefly.core` / `dronefly.discord` / `dronefly.miner` are one implicit namespace package stitched
@@ -220,18 +221,20 @@
   Dronefly approaches real users, so each new one is reviewed by hand.
 - Advisories on packages Red does not pin are ours: add a floor to `constraint-dependencies` in
   the monorepo root **and in every member that owns a lock** (`dronefly`, `dronefly-core`,
-  `dronefly-discord`, `dronefly-cli`, `dronefly-miner`), then relock each. A member's lock does
-  not inherit the root's constraints, which is how `dronefly-cli` kept a critical `certifi`.
-  `dronefly-doc` is the exception: its lock is frozen to the bot's `==` Red pins on `main`, so
-  it cannot take them until that lock is refreshed. Dependabot scans `main`, so alerts clear
-  only once the fix has merged there.
+  `dronefly-discord`, `dronefly-cli`, `dronefly-miner`, `dronefly-doc`), then relock each. A
+  member's lock does not inherit the root's constraints, which is how `dronefly-cli` kept a
+  critical `certifi`. `dronefly-doc`'s lock was refreshed and got the floors on 2026-12-27.
+  Dependabot scans `main`, so alerts clear only once the fix has merged there.
 - Floors currently in every member lock: `certifi>=2026.10.18`, `cryptography>=50.0.0`,
   `filelock>=4.3.2,<5`, `urllib3>=2.8.0`, `virtualenv>=21.14.9`, plus `mako>=1.4.2` in the
   monorepo root and `dronefly-miner` (added 2026-12-27: Dependabot alerts on miner surfaced 40
-  `filelock` + 1 `Mako` advisories, transitively via virtualenv/alembic). Dependabot alerts and
-  automated security fixes are enabled on all seven repos **except** `dronefly-doc` (frozen
-  lock) and the `Red-DiscordBot` fork (its default branch is upstream's `V3/develop`). No repo
-  has a `dependabot.yml`: alerts and security fixes only, no version-update PRs.
+  `filelock` + 1 `Mako` advisories, transitively via virtualenv/alembic). `dronefly-doc` also
+  carries a uv `override-dependencies = ["docutils>=0.23.1,<0.24"]`: Sphinx 9.0.4 (last for
+  3.11) caps docutils at `<0.23` while the advisories are fixed in 0.23.1, and Sphinx 9.2
+  needs 3.13; the HTML build passes on the override. Dependabot alerts and automated security
+  fixes are enabled on **all eight repos**, including the `Red-DiscordBot` fork - its default
+  branch is now `dronefly/3.5` (not upstream's `V3/develop`) so alerts scan what we ship. No
+  repo has a `dependabot.yml`: alerts and security fixes only, no version-update PRs.
 - Both checks run in `dronefly-monorepo/.github/workflows/deps.yml` and belong in a release pass.
 - Downloader installs (`[p]cog install`) are **not** supported this series: the suite ships
   unreleased `0.7.0.devN` pins resolved from sibling checkouts. Run from a monorepo checkout.

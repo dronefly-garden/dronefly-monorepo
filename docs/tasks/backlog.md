@@ -401,14 +401,17 @@ red on every Python in the matrix (`Distribution not found`). It now checks
 checkout rule was already in `.clinerules`; the cli workflow had simply never been updated
 to follow it.
 
-### `dronefly-doc`: frozen lock and the 3.11-only Python range
+### `dronefly-doc`: lock refreshed, Python range widened (was: frozen lock)
 
-**Recorded 2026-12-27, not done.** `dronefly-doc` pins the bot from `git@main` with a frozen
-`uv.lock`, so its 0.7.0.dev1 version number does not bring the widened Python range
-(`>=3.11,<3.13` against the set's `>=3.11.5,<3.15`) or the refreshed dependency pins. It was
-deliberately out of scope for the cutover (see `cutover-0.7.md`): refreshing the lock on
-`main` after the 0.7 merge is the cheap moment to also widen its `requires-python`, and until
-then the docs build keeps using the pinned older bot.
+**Done 2026-12-27** (`dronefly-doc ce5ec8d`, `8ac235c`), when Dependabot alerts were turned on
+across the repos. The frozen lock pinned the bot at `git@main` rev `3766bf0` (0.5 era) with
+aiohttp 3.9.5, filelock 3.32.7, virtualenv 21.14.1 etc. It now takes the bot from the sibling
+checkout (`../dronefly`, path source) - the bot's own `../Red-DiscordBot` /
+`../dronefly-discord` / `../dronefly-miner` path sources don't resolve from a git dependency -
+and its CI checks the siblings out next to it (`docs.yml`, like `dronefly-cli`). also:
+`requires-python >=3.11.5,<3.15` with CI 3.11-3.14; `pip` added to the dev group (redbot
+imports it); the standard floors; and a uv `override-dependencies` for docutils (Sphinx 9.0.4
+caps it at <0.23; Sphinx 9.2 needs Python 3.13). Docs build green, Dependabot alerts 0.
 
 ### Backup path bug: misfiled tarballs and a three-day-stale mirror
 
