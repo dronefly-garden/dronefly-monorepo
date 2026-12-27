@@ -225,6 +225,13 @@
   `dronefly-doc` is the exception: its lock is frozen to the bot's `==` Red pins on `main`, so
   it cannot take them until that lock is refreshed. Dependabot scans `main`, so alerts clear
   only once the fix has merged there.
+- Floors currently in every member lock: `certifi>=2026.10.18`, `cryptography>=50.0.0`,
+  `filelock>=4.3.2,<5`, `urllib3>=2.8.0`, `virtualenv>=21.14.9`, plus `mako>=1.4.2` in the
+  monorepo root and `dronefly-miner` (added 2026-12-27: Dependabot alerts on miner surfaced 40
+  `filelock` + 1 `Mako` advisories, transitively via virtualenv/alembic). Dependabot alerts and
+  automated security fixes are enabled on all seven repos **except** `dronefly-doc` (frozen
+  lock) and the `Red-DiscordBot` fork (its default branch is upstream's `V3/develop`). No repo
+  has a `dependabot.yml`: alerts and security fixes only, no version-update PRs.
 - Both checks run in `dronefly-monorepo/.github/workflows/deps.yml` and belong in a release pass.
 - Downloader installs (`[p]cog install`) are **not** supported this series: the suite ships
   unreleased `0.7.0.devN` pins resolved from sibling checkouts. Run from a monorepo checkout.
