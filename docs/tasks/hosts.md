@@ -4,8 +4,9 @@ Status: verified 2026-12-23 against both hosts with `dronefly-bots/bin/check_sta
 (which reproduces every claim here, read-only, in about a minute). The primary's refs and
 the standby's failures were re-verified 2026-12-27, the day the repos merged to `main` and
 took the `v0.7.0.dev1` tag: production had not moved. The standby pass (`cutover-0.7.md` §6)
-was then walked the same day, and `check_standby` reports **28 passed, 21 failed** - every
-failure is the §7 delta. See *After the 0.7 merge* below.
+was then walked the same day, and by the end of the day production was on the 0.7 set too:
+`check_standby` reports **46 passed, 3 failed** (two primary repos behind `main`, and
+`dronefly-core`'s branch name). See *After the 0.7 merge* below.
 
 The bots are pull-based (Discord gateway), so there is no DNS or load balancer to
 flip: a failover means restoring data and starting services somewhere else. The
@@ -51,9 +52,11 @@ The repos are on `main` at `v0.7.0.dev1` (SHAs in `cutover-0.7.md`). By the end 
 **production has moved to the 0.7 set** (`dronefly` at `4943764` with the alias fix,
 `dronefly-core` on its feature branch, the fork on `dronefly/3.5`, venv on the 0.7 dependency
 set) and Dronefly and SeedWasp were restarted and migrated; Dumbo and Polistes do not load
-inatcog and are deliberately left for last. The standby is aligned at the tag, so the
-remaining `check_standby` delta is 9: the branch/HEAD comparisons (production is on branches
-and a few commits ahead; the standby is detached at the tag) - `40 passed, 9 failed`.
+inatcog and are deliberately left for last. The standby has been updated to `main` too, so
+the remaining `check_standby` delta is 3: `dronefly-monorepo` and `dronefly-bots` HEADs (the
+primary is behind GitHub `main` by the 12-27 doc/checklist commits - pull as `redbot`) and
+`dronefly-core`'s branch (primary on the merged `feature/core-writable-workspace`, standby on
+`main` at the same commit `9452449`) - `46 passed, 3 failed`.
 
 The order matters and is forced: `cogs.toml` on Apis first (the cutover is also a Red fork
 rebase plus an aiohttp/Python bump), then §6 aligns this standby at the tag, then §7 moves

@@ -43,6 +43,18 @@ day. Related: `core-writable-workspace.md` (what the release is), `hosts.md`
   The checklist did not catch this because no `config-layer` step runs a `from <alias>`
   query - the `guild.aliases` step, which claimed "in queries" but only ran `,place can` /
   `,project big`, was fixed to add `,taxon birds from can` (`dronefly-bots 92beef1`).
+- **§7 continued (same day)**: the rest of `config-layer.toml` was walked on production after
+  the cutover - **all good** (operator; no report file was written, the newest `config-layer`
+  report on disk is still the 2026-12-26 Apis one). `check_standby --quiet` after the standby
+  update: **46 passed, 3 failed** - `dronefly-monorepo` and `dronefly-bots` HEADs (the primary
+  is behind GitHub `main` by the 12-27 doc/checklist commits: `git pull --ff-only` as `redbot`)
+  and `dronefly-core`'s branch (primary still on the merged
+  `feature/core-writable-workspace`, standby on `main` at the same commit `9452449`:
+  `git checkout main` on production). **The first 0.7 backup is still to take**: the newest
+  `redv3_Dronefly_*` tarball is `2026-12-27T12-26Z`, which predates `workspace.db` (created
+  12:35Z) - run `bin/backup_redbot` and check for four `checkpointed` lines and
+  `cogs/INatCog/workspace.db` with no `-wal`/`-shm` in the tarball. Dumbo and Polistes remain
+  the last step.
 
 ## Update 2026-12-27: merged and tagged (§3-§5 landed)
 
