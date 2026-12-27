@@ -22,12 +22,13 @@ sections below still describe the plan and the state on 12-23/12-25.
 
 Also pinned for the record: `dronefly-bots` `023346a` (stays on `main`), `dronefly-doc`
 `df4a477` (already on `main`; its lock stays frozen, out of scope), Red fork `dronefly/3.5`
-`ed393aea`. The four `feature/core-writable-workspace` branches now point at the same
-commits as `main` and can be deleted.
+`ed393aea`. The `feature/core-writable-workspace` branches are merged into `main` and can
+be deleted (identical to the tag in each repo; the monorepo's `main` is a few doc-only
+commits ahead of its tag).
 
-**Verified at the merge:** suites core 189, discord 50, cli 15, miner 1, bot 110;
-`uv lock --check` clean in all seven; `dep_health divergence --fail` passes and `audit`
-reports 0 advisories; every `main` build green in CI afterwards.
+**Verified at the merge:** suites core 189, discord 50, cli 15, miner 1, bot 111 (one
+new test); `uv lock --check` clean in all seven; `dep_health divergence --fail` passes and
+`audit` reports 0 advisories; every `main` build green in CI afterwards.
 
 **Three fixes made while merging** (all on the feature branches, so they are inside the tag):
 
