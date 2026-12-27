@@ -423,10 +423,15 @@ against `../pyinaturalist`).
   extra inert copy of Red into `Downloader/lib` - documented as a caveat.
 - `.github/workflows/legacy-install.yml` (dronefly) resolves that branch's requirements
   the way the Downloader does, weekly, so the docs' claim stays true if PyPI moves.
-- Not done: the Red-Index entry. `Cog-Creators/Red-Index` `repositories.yaml` lists us in
-  the **approved** section as `https://github.com/synrg/dronefly` with `rx_branch` empty
-  (default branch); the indexer's `url@branch` form could pin us to `legacy-0.6` until
-  0.7 installs again, as a PR to them, if the entry is ever questioned.
+- Red-Index entry: PR [Cog-Creators/Red-Index#204](https://github.com/Cog-Creators/Red-Index/pull/204)
+  (opened 2026-12-27, on `synrg/Red-Index` branch `dronefly-garden-legacy-0.6`) changes the
+  one `dronefly` line in `repositories.yaml` from `https://github.com/synrg/dronefly` to
+  `https://github.com/dronefly-garden/dronefly@legacy-0.6` - the stale pre-org-move URL
+  and the branch pin in one edit, as Jack (Red) directed. `@branch` is the form
+  `repositories-example.yaml` documents and `parser.py` implements (`get_name` strips it,
+  the clone uses `--branch`), so the index name stays `dronefly` and `rx_branch` becomes
+  `legacy-0.6`. Side effect to remember: the entry's `ebirdcog` is then the 0.6 one (also
+  installable, but not the 0.7 rewrite). Drop the `@` when 0.7 installs from main.
 
 ### Standby host aligned with the monorepo layout (0.7 cutover)
 
