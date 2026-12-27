@@ -142,7 +142,10 @@ Run as `redbot` on `atutuwej`, from the same refs the primary is on. This is the
    `/etc/systemd/system/red@.service` (ExecStart must be
    `uv run --directory /home/redbot/dronefly-monorepo ...`), copy
    `/etc/systemd/system/red.env`, then `systemctl daemon-reload` and
-   `systemctl enable red@.service` (enable only - do not start).
+   `systemctl enable red@Dronefly.service red@Dumbo.service red@Polistes.service
+   red@SeedWasp.service` (enable only - do not start). Enabling the bare template
+   `red@.service` enables no instance: the primary enables each instance, which is why
+   `systemctl is-enabled red@.service` reports `indirect` there.
 4. **Retire the old paths**: disable/mask the user-level unit in
    `~/.config/systemd/user/`, remove `python3.9` from `~/.local/bin` if nothing uses
    it, and drop the `red-3.5` pyenv environment once nothing references it. Leaving
