@@ -6,6 +6,32 @@ doc. Bigger efforts get their own file in this directory. Implemented items move
 
 ## Parked
 
+### Restore `inatcog`'s Red Downloader install (planned for Red 3.6)
+
+**Recorded 2026-12-27.** The README/INSTALL now say the cog cannot be installed with
+`[p]cog install` and point at the frozen `legacy-0.6` branch for a working install (see
+Done). The plan we publish is "back with Red 3.6". Two things have to be true, and
+neither is the pre-release dependencies we used to assume:
+
+1. **The 0.7 libraries are published.** `inatcog/info.json` pins
+   `dronefly-discord==0.7.0.dev1` and `dronefly-miner>=0.7.0.dev1`
+   (`dronefly-core==0.7.0.dev1` follows from the discord requirement). Publishing the
+   matched set is wanted independently of Downloader - the discord.py work needs it
+   too - and it is only a `uv publish` per repo once the metadata gaps in the previous
+   answer are closed (project URLs, miner LICENSE, `update_dev_deps.py` writing git URLs).
+2. **Red's `filelock` pin agrees with ours.** Upstream Red 3.5.25+ pins
+   `filelock==3.16.1` and our floor is `>=4.3.2,<5`, so
+   `Red-DiscordBot>=3.5.26,<4` in `info.json` cannot resolve against PyPI even once (1)
+   is true (`ResolutionImpossible`, verified 2026-12-27). Red 3.6 carries the uplifted
+   pins (aiohttp 3.14.5, filelock 4.5.1 - upstream #6736, already in our fork), which is
+   why 3.6 is the plan.
+
+Decisions to make when it is un-parked: whether `Red-DiscordBot` stays in `info.json`
+at all (it makes pip install a second, upstream copy of Red into `Downloader/lib` -
+inert, because the lib dir is `sys.path.append`-ed - and it is the requirement that
+creates the conflict; `min_bot_version` already states the floor), and whether the exact
+`==0.7.0.devN` pins between our packages become ranges once third parties install them.
+
 ### Backup cogs: what already shipped, and what a fork patch would still add
 
 **Recorded 2026-12-23.** Verified against upstream GitHub and against our fork.
@@ -365,6 +391,42 @@ words: UNQUOTED_WORD (WS UNQUOTED_WORD)*
 ```
 
 ## Done
+
+### `inatcog` Downloader install: stated as unavailable, `legacy-0.6` branch to use
+
+**Done 2026-12-27** (`dronefly 7c26e9a`). `[p]cog install Dronefly inatcog` fails for
+two independent reasons, both checked with the command Red actually runs
+(`pip install -U -t <Downloader lib> <requirements>`, `repo_manager.py:130`):
+
+1. the 0.7 set pins `dronefly-discord==0.7.0.dev1` and `dronefly-miner>=0.7.0.dev1`;
+   PyPI's newest are `0.2.4.dev8` and `0.2.1.dev1` (and `dronefly-core` `0.5.4.dev8`
+   against the transitive `==0.7.0.dev1`). `[tool.uv.sources]` is invisible to pip.
+2. with the wheels supplied locally, resolution still fails: PyPI's only
+   `Red-DiscordBot>=3.5.26,<4` is 3.5.26, which pins `filelock==3.16.1` against our
+   `filelock>=4.3.2,<5`. The fork hides this (its pins are the lifted ones, and
+   `dep_health.py divergence` reads the fork).
+
+Not pre-release handling: pip allows a pre-release when the specifier names one
+(`SpecifierSet(">=1.0.0.dev3").prereleases` is True), and `pyinaturalist 1.0.0.dev3` on
+PyPI is the same code as the `0336b09` snapshot the root lock tests (wheel diffed
+against `../pyinaturalist`).
+
+- `README.md` and `INSTALL.md` (dronefly) state the limitation, the reason, and the
+  plan: Downloader installs return with Red 3.6, whose pins (aiohttp 3.14.5, filelock
+  4.5.1) are the ones we require, once the 0.7 libraries are published. `ebirdcog` is
+  unaffected - its only requirement is `ebird-api`.
+- New `legacy-0.6` branch at `0.6.dev3` (`560516f`), the last revision whose
+  requirements resolve from PyPI. Not `0.6.dev4` (`7779b72`): it lifts
+  `Red-DiscordBot` to `>=3.5.26,<3.6`, which is exactly the conflict. That branch
+  resolves by pip backtracking Red to **3.5.24** (3.5.25 added the `filelock==3.16.1`
+  pin on 2026-12-11, after our floor went in on 2026-12-01), so the install pulls an
+  extra inert copy of Red into `Downloader/lib` - documented as a caveat.
+- `.github/workflows/legacy-install.yml` (dronefly) resolves that branch's requirements
+  the way the Downloader does, weekly, so the docs' claim stays true if PyPI moves.
+- Not done: the Red-Index entry. `Cog-Creators/Red-Index` `repositories.yaml` lists us in
+  the **approved** section as `https://github.com/synrg/dronefly` with `rx_branch` empty
+  (default branch); the indexer's `url@branch` form could pin us to `legacy-0.6` until
+  0.7 installs again, as a PR to them, if the entry is ever questioned.
 
 ### Standby host aligned with the monorepo layout (0.7 cutover)
 

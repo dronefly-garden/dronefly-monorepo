@@ -497,6 +497,11 @@ Decided 2026-12-27, as recommended; recorded in the update at the top.
    series" - but record it, don't leave it implicit.
    - **Decided: monorepo-deployed.** Nothing is published; `[p]cog install` stays unsupported
      this series. Bump to `0.7.0` and publish when the bots are on 0.7 and stable.
+   - **Follow-up 2026-12-27**: the dronefly README/INSTALL now say the cog is
+     uninstallable and offer the frozen `legacy-0.6` branch (0.6.dev3) as a working
+     install; Downloader installs are planned to return with Red 3.6, whose dependency
+     pins match ours. Publishing the 0.7 libraries is wanted independently of that (for
+     the discord.py direction). See `backlog.md` (Parked + Done).
 2. **Version name**: deploy `0.7.0.dev1` (recommended; bump to `0.7.0` when we publish) or promote
    to `0.7.0` now. Either way the tag in §5 matches the pyprojects.
    - **Decided: `0.7.0.dev1`**, and the tag is `v0.7.0.dev1` (§5).

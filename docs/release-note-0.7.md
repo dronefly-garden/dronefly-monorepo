@@ -48,6 +48,8 @@ If something looks wrong: `,inat show` for your server, or ask in the support se
   needed to go back.
 - Deployed as a monorepo checkout, not from PyPI: `0.7.0.dev1` is not published, so
   `[p]cog install` still cannot resolve the pinned `dronefly-*` versions. Tell anyone who
-  asks to use the bot we run, not their own install.
+  asks to use the bot we run, not their own install - or, since the 2026-12-27 follow-up,
+  point them at the `legacy-0.6` branch instructions in the repo's `INSTALL.md`
+  (`backlog.md` Done).
 - Keep the rollback sentence in the post's draft if the post is edited later ("nobody
   improvises at 2am" - `cutover-0.7.md` §7).
