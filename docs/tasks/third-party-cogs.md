@@ -128,7 +128,7 @@ commands respond, and its background tasks (feeds, status loops) run for a day.
 
 ### Results, 2026-12-25 (fork `ed393aea`, Python 3.11.15)
 
-The automated half only; the manual checklist has **not** been run.
+The automated half only at this date; the manual checklist was walked on 2026-12-27 (below).
 
 | instance | cogs | import | metadata | requirements resolve on 3.12 / 3.13 / 3.14 |
 |---|---|---|---|---|
@@ -141,8 +141,17 @@ they now share every cog commit: Trusty-cogs `596f3c9c`, AAA3A-cogs `49a6021a`, 
 PCXCogs `7454bd2d`, everything else unchanged (it was already at head). Apis re-checked at
 those commits (`check_cogs Apis --resolve 3.12 3.13 3.14`): **all cogs ok**, six cogs,
 requirements resolve on 3.12-3.14, same two `watch:` hits on `serverstats`. That makes the
-table above a record of the pre-alignment commits; the manual checklist (`cogs.toml`) is still
-unrun and is the next step.
+table above a record of the pre-alignment commits.
+
+**The manual half was walked on Apis later that day** (2026-12-27, with the seven missing
+cogs installed at Dronefly's commits, report `dronefly-bots/reports/cogs-20261227T114827Z.md`):
+**18 passed, 2 failed, 2 skipped** - accepted as soft, not release-critical. The two failures
+were `stats.action` (reaction-button presses not counted in commandstats, on Dronefly too - the
+open item above) and the optional `status.stored` (Apis has no stored embeds; production's
+`bonapkey`/`mapkey` are untouched by this). Skipped: `retrigger.cuckoobee` (no production bot
+lacks Message Content) and the 24 h soak (Apis is a dev instance; the `latest.log` greps stand
+in for it before the cutover). Nothing in the third-party cogs needed a decision-tree branch:
+no cog was dropped, moved, replaced or forked as a result of the run.
 
 Nothing is broken by what the fork changes, as far as a process can tell. Findings worth
 acting on:

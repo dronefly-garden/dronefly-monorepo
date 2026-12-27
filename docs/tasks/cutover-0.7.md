@@ -61,15 +61,25 @@ recoverable.
 
 **Still ahead, in this order:**
 
-1. **`cogs.toml` has not been run.** It is the one checklist that covers this change for
-   production (the cutover is also a Red fork rebase plus an aiohttp/Python bump), it needs
-   Apis brought to Dronefly's cogs and commits, and it is interactive plus a day of soak.
-   Do it before §7. *2026-12-27, later that morning:* Dronefly (which had been behind), SeedWasp,
+1. **`cogs.toml` is done: walked on Apis 2026-12-27, with accepted soft failures.** It is the
+   one checklist that covers this change for production (the cutover is also a Red fork rebase
+   plus an aiohttp/Python bump), and it needed Apis brought to Dronefly's cogs and commits.
+   *2026-12-27, that morning:* Dronefly (which had been behind), SeedWasp,
    Apis and CuckooBee were aligned to the cog repo heads and reloaded, so Apis's six installed
    cogs now match Dronefly's exactly - the pre-flight only has to install the seven missing ones
    (`extendedmodlog`, `fifo`, `rss`, `rssnotifier`, `say`, `timezone`, `welcome`). The automated
    half is green on Apis (`check_cogs Apis --resolve 3.12 3.13 3.14`: `all cogs ok`) and the
    pre-flight backup is taken; the README commit table in `dronefly-bots` records the new pins.
+   *Outcome* (report `dronefly-bots/reports/cogs-20261227T114827Z.md`): **18 passed, 2 failed,
+   2 skipped**. Both failures are accepted as **soft - not release-critical** (the operator's
+   call, recorded rather than fixed): `stats.action` - reaction-button presses are not counted in
+   commandstats, and are not counted on Dronefly either, so a pre-existing gap rather than a 0.7
+   regression (`backlog.md`) - and the optional `status.stored`, where Apis has no stored embeds
+   at all and production's `bonapkey`/`mapkey` path is not exercised by it. Skipped:
+   `retrigger.cuckoobee` (no production bot runs without Message Content) and the 24 h soak
+   (below). Checklist defects found on the walk were fixed in `dronefly-bots` as they came up
+   (`a.botstatus`'s `online` subcommand, the `embed` argument order, `addtrigger interval`, the
+   slow `serverstats`/`channelstats` step dropped).
    *The 24 h soak (section 7) is being skipped as a gate*: the operator's call (2026-12-27),
    since Apis is a dev instance with no users. The walk stops after section 6; Apis stays up,
    so the `latest.log` greps (tracebacks, `Task exception was never retrieved`, `Task was
