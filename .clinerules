@@ -45,17 +45,14 @@
   it is deferred until well after 0.7 and needs a *verified* bot first, in Discord's sense
   above (see `backlog.md`).
 - **One developer, so no PR ceremony.** Do not propose pull requests or review branches as a
-  safeguard, and do not hold work back waiting for one. `dronefly-bots` has no feature
-  branch, so commit and push straight to its `main`. The siblings (`dronefly`, `-core`,
-  `-discord`, `-cli`, `-miner`, `-doc`) and this monorepo work on
-  `feature/core-writable-workspace` until the cutover (`docs/tasks/cutover-0.7.md`) merges
-  them; that is a staging branch, not a review gate. The pre-commit hooks, the test suites
-  and `uv lock --check` are the safeguards, and they still apply.
+  safeguard, and do not hold work back waiting for one. Commit and push straight to `main` in
+  every repo: the `feature/core-writable-workspace` staging branches were merged by the 0.7
+  cutover (2026-12-27) and the branches deleted. The pre-commit hooks, the test suites and
+  `uv lock --check` are the safeguards, and they still apply.
 - **This monorepo is a personal workspace.** It lives under `synrg/`, not `dronefly-garden/`,
   deliberately: there is no plan yet for keeping this material under the project, and being
-  on a personal account marks it as less ready than the components. Its `main` is not
-  advanced casually (see `docs/tasks/cutover-0.7.md`); work happens on
-  `feature/core-writable-workspace`.
+  on a personal account marks it as less ready than the components. Its `main` carries the
+  docs and is advanced directly like the siblings.
 - **Take care with live data and live bots.** The repos having no users does not make a
   host's instance data disposable, and the bots do have users: back up before touching the
   real bots (`bin/backup_redbot`), prove a release on Apis/CuckooBee with the checklists
@@ -126,18 +123,18 @@
 - Planning/design docs live in `docs/tasks/`: `core-writable-workspace.md` (phase status),
   `workspace-toml-schema.md` (data layout), `third-party-cogs.md` (parked plan to shed
   third-party Red cogs as we move off Red), `hosts.md` (primary/standby topology, the
-  verified standby gaps, and the failover runbook), `cutover-0.7.md` (the ordered plan and
-  work windows for merging to main and moving production off 0.6) and `backlog.md` (small
-  parked items). Update them in the same change as the code.
-- Ignore stale leftovers (`../dronefly/.venv`, per-repo lock/env files); the monorepo env is
-  the one.
+  verified standby gaps, and the failover runbook), `cutover-0.7.md` (the 0.7 cutover record:
+  done 2026-12-27 - §1-§8 walked; what remains is Parked in `backlog.md`) and `backlog.md`
+  (small parked items). Update them in the same change as the code.
+- The monorepo `.venv` is the only environment: the stale per-repo `.venv` directories were
+  removed at the 0.7 close-out. The per-repo `uv.lock` files are real (each member owns one).
 
 ## Running suites (one repo at a time)
 - Every repo ships a top-level `tests/` package, so one pytest run spanning repos fails with
   `ModuleNotFoundError: No module named 'tests.<module>'`. Run each repo from its own directory:
-  - `cd ../dronefly-core && uv run --project ../dronefly-monorepo pytest -q` (181 tests)
+  - `cd ../dronefly-core && uv run --project ../dronefly-monorepo pytest -q` (189 tests)
   - `cd ../dronefly-discord && uv run --project ../dronefly-monorepo pytest -q` (50)
-  - `cd ../dronefly && uv run --project ../dronefly-monorepo pytest -q` (103)
+  - `cd ../dronefly && uv run --project ../dronefly-monorepo pytest -q` (114)
   - `cd ../dronefly-cli && uv run --project ../dronefly-monorepo pytest -q` (15)
   - `cd ../dronefly-miner && uv run --project ../dronefly-monorepo pytest -q` (1)
 - Prove a regression test guards a bug: `git stash push -- <fixed file>`, run the new test (expect

@@ -116,7 +116,12 @@ unsupported this series); the version stays `0.7.0.dev1` with tags matching; `py
 pinned as above; §2 run as both options A and B on Apis. Old unmerged branches
 `PR-improve-command-classes` (core `7fa8581`, cli `bfe5b1e`) and `lark-parser` (core
 `8263f55`) are superseded and decided to drop - the SHAs are here so deleting them is
-recoverable.
+recoverable. The same close-out deleted every other non-`main` branch (local and remote) that
+was already merged, plus three stale unmerged ones, SHAs recorded here for the same reason:
+`dronefly` `customcom-sortout` `5df0714` (2022), `dronefly`
+`dependabot/pip/docs/aiohttp-3.10.11` `df28372`, `dronefly-discord`
+`dependabot/pip/aiohttp-3.10.11` `061deb6`. The `feature/core-writable-workspace` branches in
+all six repos were merged and deleted.
 
 **Still ahead, in this order:**
 
