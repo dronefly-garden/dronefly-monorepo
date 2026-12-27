@@ -184,6 +184,48 @@ that are not obvious, at most one example); where task-oriented, "how do I..." m
 lives for the users who do want it; and whether the app-command parameter descriptions are
 audited for the same "just enough" standard as the docstrings.
 
+### Reaction-button presses do not show up in commandstats (`react …` rows)
+
+**Recorded 2026-12-27**, from `cogs.toml` step `stats.action` (the eighth step) walked on Apis.
+
+**What was seen.** `a.taxon <taxon>` -> press a taxonomy/self/user/home/place reaction button ->
+`a.cmd session` shows no `react …` row. Pressing the same button on Dronefly does not move its
+counter either, so this is **not a regression of the 0.7 fork/Red rebase** and it did not block
+the cutover. Dronefly's `CommandStats` data shows the wiring worked historically (`globaldata`:
+`react self` 153,540, `react home` 9,644, `react place` 3,546, `react user` 3,045,
+`react taxonomy` 2,605, plus per-guild and `automated` copies), while Apis has none at all -
+so something stopped it working after those counts were written.
+
+**Where it lives.**
+- `inatcog/listeners.py` `handle_member_reaction()` dispatches `commandstats_action` with a
+  `PartialContext` whose `command` is `react taxonomy` / `react self` / `react user` /
+  `react home` / `react place`, after the matching `maybe_update_*` call succeeds.
+- Flare-Cogs' `commandstats` listens with `on_commandstats_action(self, ctx)` and calls
+  `record(str(ctx.command), ctx.guild)`, which also adds to `cache["session"]` and
+  `self.session` - what `a.cmd session` prints.
+- Before any of that, `maybe_get_reaction()` drops the payload unless the emoji is in
+  `KNOWN_REACTION_EMOJIS`, the reactor resolves to a non-bot, non-spammy guild member, and the
+  message is still in `bot.cached_messages`; `on_raw_reaction_add` / `on_raw_reaction_remove`
+  then call `handle_member_reaction` only `if message`, and that returns early if the message
+  has no embeds/reactions or the bot's own reaction is missing.
+
+**Suspects, in order.** (1) the cached-message requirement - a menu evicted from Red's
+`max_messages` window is silently ignored; (2) the `reaction.me` / embed guard; (3) an exception
+inside `maybe_update_*`, which would log `Exception handling <add|remove> <emoji> reaction …`
+(none in Apis's `latest.log` on 12-27); (4) the `PartialContext.command` string reaching
+`record()` differently than when the historical counts were made; (5) cheapest to rule out
+first - the checklist pressing an emoji that `REACTION_EMOJI` (`inatcog/embeds/inat.py`) does
+not map for that embed type, so nothing is dispatched at all.
+
+**Why it matters.** Those rows are the only per-button usage data, and `third-party-cogs.md`'s
+decision tree leans on `commandstats` to "quantify usage before deciding". `cogs.toml`'s
+`stats.action` step also guards the inatcog -> commandstats event bridge, so it fails on both
+Apis and Dronefly until this is fixed.
+
+**What to do.** Reproduce with `_log_ignored_reactions = True` (inatcog's debug switch for
+dropped reactions) and a menu press; then either fix the drop path in `inatcog` with a test in
+`inatcog/tests/`, or narrow the checklist step to what is actually provable.
+
 ### Non-Discord permission enforcement and the known-in default switch
 
 **Recorded 2026-12-26.** `dronefly/core/permissions.py` maps the three `manage_*` capabilities
