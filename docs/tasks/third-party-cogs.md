@@ -69,7 +69,7 @@ Anything that survives all five is a deliberate, documented exception.
 | modlog | core | - | already core; keep |
 | extendedmodlog | Trusty-cogs | shunt command logging to a mods-only channel | **drop or replace with core modlog** - we barely watch it |
 | botstatus | Dav-Cogs | `,botstatus playing online ...` | **inline** - our own status handling |
-| commandstats | Flare-Cogs | `,cmd` usage counts (owner only) | **inline** - collect our own command stats |
+| commandstats | Flare-Cogs | `,cmd` usage counts (owner only) | **inline** - collect our own command stats; see the `backlog.md` entry on a stats module of our own |
 | serverstats | Trusty-cogs | counts reaction-button events our cog emits | **inline** - same stats story as commandstats |
 | say | Laggrons-Dumb-Cogs | `,say #chan text`; installed from the `v3` branch | **inline or move to Dumbo** - trivial to own |
 | fifo | Fox-V3 | scheduled `,ebird hybrids` runs per channel/location; installed from upstream `master` (our Red 3.5 PR was merged in 2023) | **sunset with ebirdcog** - see *ebird retirement instance* below |

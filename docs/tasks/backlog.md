@@ -226,6 +226,61 @@ Apis and Dronefly until this is fixed.
 dropped reactions) and a menu press; then either fix the drop path in `inatcog` with a test in
 `inatcog/tests/`, or narrow the checklist step to what is actually provable.
 
+### Our own stats module instead of relying on commandstats
+
+**Recorded 2026-12-27**, prompted by the `react …` failure above. Direction, not a plan: nothing
+here is scheduled for 0.7.
+
+**Why.** `commandstats` (Flare-Cogs) is a thin event bridge: our cog calls
+`bot.dispatch("commandstats_action", ctx)` from three listener sites and five reaction branches
+(`inatcog/listeners.py`), and the cog's `on_commandstats_action` calls
+`record(str(ctx.command), ctx.guild)`. That buys a **name and a count**, per guild and global,
+plus a session cache - nothing else. Two consequences:
+
+1. **It is fragile where it is thinnest.** The recording path has several silent drop points
+   (emoji mapping, `bot.cached_messages`, `reaction.me`, the embed guard - see the entry above),
+   so an event that is dispatched can vanish without a log line. Nothing asserts that a counter
+   moved, so the breakage went unnoticed for a long time.
+2. **It is coarse where we would want detail.** There is no room for what Dronefly actually
+   wants to know: which Dronefly actions are used (commands, reaction-menu actions, lookups,
+   autocomplete), how often, how well (cache hits, iNat call outcomes, latency), and whether the
+   recorder is alive at all.
+
+**And we do not use it.** The counts are collected constantly and read rarely - only when a
+usage question or a release checklist forces it. That is how the `react` rows broke on Dronefly
+without anyone noticing. It is worth keeping for what it is good at - counting third-party
+command usage - but it should stop being the only place our own numbers live.
+
+**What to build (tentative).** A small stats surface we own:
+- **recording** of Dronefly actions from one place in the cog, cheap enough to call on hot
+  paths; ideally a helper that also works from a `PartialContext` (which is what the reaction
+  and listener paths have);
+- **reading**: an owner-only command (and maybe `dronefly-cli`) that answers "what has been
+  used since <time>", so the numbers are actually looked at;
+- **a liveness self-check**: a line in the status/health output that shows the counters moved,
+  so a silent breakage is visible next time - the lesson from this one.
+
+**Decisions to make when it is picked up:**
+- **Where it lives / stores.** `dronefly-core` owns it if it is portable (`dronefly-bots` and any
+  non-Red port can use it); the store is either a new table in the workspace DB (schema v6, and
+  it rides in Red's backup with the rest of the instance data) or a separate `stats.db` per
+  instance (no schema coupling, but outside the workspace DB's lifecycle and backup story).
+  Schema v5 is deployed by 0.7, so a v6 bump is a real cost and belongs after the cutover.
+- **What is counted.** Counters only, no per-user rows (keeps it clear of Red's
+  `red_delete_data_for_user` obligations); whether to keep timestamps for time-windowed
+  queries, and if so the retention.
+- **Cost.** The recorder must not add an await-heavy call to message listeners; a counter
+  increment with a batched flush is the shape to aim for.
+- **Relationship to `commandstats`.** It stays installed for third-party command usage counts;
+  whether the `inatcog` -> `commandstats` bridge stays for its command counts or is dropped in
+  favour of our own counters is an open question - the reaction branches that today only feed
+  it are the first candidates to move.
+
+**Where it points.** `third-party-cogs.md`'s inventory already has `commandstats` as
+**inline - collect our own command stats**; this item is that work made concrete. Note also that
+`third-party-cogs.md` leans on `commandstats` to "quantify usage before deciding" which cogs to
+shed - our own stats module would make that argument cheaper and more reliable.
+
 ### Non-Discord permission enforcement and the known-in default switch
 
 **Recorded 2026-12-26.** `dronefly/core/permissions.py` maps the three `manage_*` capabilities
