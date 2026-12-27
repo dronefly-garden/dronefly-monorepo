@@ -64,7 +64,12 @@ recoverable.
 1. **`cogs.toml` has not been run.** It is the one checklist that covers this change for
    production (the cutover is also a Red fork rebase plus an aiohttp/Python bump), it needs
    Apis brought to Dronefly's cogs and commits, and it is interactive plus a day of soak.
-   Do it before §7.
+   Do it before §7. *2026-12-27, later that morning:* Dronefly (which had been behind), SeedWasp,
+   Apis and CuckooBee were aligned to the cog repo heads and reloaded, so Apis's six installed
+   cogs now match Dronefly's exactly - the pre-flight only has to install the seven missing ones
+   (`extendedmodlog`, `fifo`, `rss`, `rssnotifier`, `say`, `timezone`, `welcome`). The automated
+   half is green on Apis (`check_cogs Apis --resolve 3.12 3.13 3.14`: `all cogs ok`) and the
+   pre-flight backup is taken; the README commit table in `dronefly-bots` records the new pins.
 2. **§6 standby.** `check_standby --quiet` on 2026-12-27: **11 passed, 28 failed** (no
    repos, no venv, unit disabled and pointing at the `red-3.5` pyenv, 3.11 interpreter
    missing). Needs sudo on `atutuwej.wrweo.ca` as `synrg`: writing `/home/redbot`, installing

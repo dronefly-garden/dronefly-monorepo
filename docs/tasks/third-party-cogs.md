@@ -135,6 +135,15 @@ The automated half only; the manual checklist has **not** been run.
 | Apis | botstatus, commandstats, embedutils, retrigger, serverstats, tags | all ok | all admit the fork | ok for the four that declare requirements |
 | CuckooBee | the above + calculator, extendedmodlog, fifo, sync | all ok | all admit the fork | ok |
 
+**Update 2026-12-27: the instances were aligned to the repo heads.** Dronefly, SeedWasp, Apis
+and CuckooBee all went through `[p]repo update` + `[p]cog update` (and a reload) that day, so
+they now share every cog commit: Trusty-cogs `596f3c9c`, AAA3A-cogs `49a6021a`, SeedWasp's
+PCXCogs `7454bd2d`, everything else unchanged (it was already at head). Apis re-checked at
+those commits (`check_cogs Apis --resolve 3.12 3.13 3.14`): **all cogs ok**, six cogs,
+requirements resolve on 3.12-3.14, same two `watch:` hits on `serverstats`. That makes the
+table above a record of the pre-alignment commits; the manual checklist (`cogs.toml`) is still
+unrun and is the next step.
+
 Nothing is broken by what the fork changes, as far as a process can tell. Findings worth
 acting on:
 
@@ -169,13 +178,15 @@ acting on:
   PR in 2023; `say` is on `v3`), `tags` and `roleutils` come from Seina-cogs,
   `embedutils`/`calculator`/`dictionary`/`seen` from AAA3A-cogs, `slowmode` is gone, and
   Dumbo and Polistes load cogs the README did not list at all.
-- **The instances disagree with each other.** Trusty-cogs is at `6a74d625` on Dronefly,
-  `d4b5b231` on SeedWasp, Dumbo and Polistes, so a pass on one does not cover another's
-  `retrigger`/`serverstats`. Nothing is pinned in Downloader on any instance, so
-  `[p]cog update` moves them all. The dev instances were updated on 2026-12-25, after the
-  first results above were taken; those were run on their older commits. The dev instances
-  are the developer's own and were just updated, so their commits are not a reference for
-  anything: **Dronefly's are the ones that matter.**
+- **The instances disagreed with each other; four were aligned on 2026-12-27.** Trusty-cogs was
+  `6a74d625` on Dronefly against `d4b5b231` on SeedWasp, Dumbo and Polistes, so a pass on one
+  did not cover another's `retrigger`/`serverstats`. Dronefly was the one that was behind, as an
+  administrative miss; the 12-27 pass moved Dronefly, SeedWasp, Apis and CuckooBee to the heads
+  together (see the update above). Dumbo and Polistes were not part of it and still carry
+  `d4b5b231`/`a7e2518e`. Nothing is pinned in Downloader on any instance, so `[p]cog update`
+  moves them all again: re-read the `dronefly-bots` README table before relying on a commit.
+  The dev instances' commits are never a reference for anything on their own - **Dronefly's are
+  the ones that matter**.
 - **Installed is not loaded.** `say` on SeedWasp and `wdict` on Dumbo are installed but
   switched off, as are four cogs on CuckooBee; `check_cogs` now says so. On CuckooBee that,
   and its records for repos no longer configured (`Trusty-cogs-dpy2`, `fluffycogs-dpy2`,
@@ -187,9 +198,9 @@ acting on:
    deciding - "nobody uses it" should be data, not vibes.
 2. ~~Write the compatibility matrix above by loading each cog on the fork locally~~
    Automated half done for all seven instances (above). Still to do: run `cogs.toml` on
-   Apis, install `welcome`, `rss`, `rssnotifier`, `say` and `timezone` there (or on
-   CuckooBee) at Dronefly's commits so the manual run can cover them, and record each
-   failure's disposition. Dronefly and SeedWasp's cogs come first; Dumbo's and Polistes'
+   Apis - its pre-flight installs `extendedmodlog`, `fifo`, `rss`, `rssnotifier`, `say`,
+   `timezone` and `welcome` at Dronefly's commits so the manual run covers them - and record
+   each failure's disposition. Dronefly and SeedWasp's cogs come first; Dumbo's and Polistes'
    are best effort.
 3. Announce the rss/rssnotifier sunset before moving them, then move.
 4. Stand up the ebird retirement instance and migrate that server (see above), then
