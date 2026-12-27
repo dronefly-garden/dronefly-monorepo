@@ -451,6 +451,17 @@ README links to it; `hosts.md` points the standby steps at `setup.sh sync`. Not 
 cron entry on the standby, and `--from` has no default (the ssh target is not the same
 from every host).
 
+Same day (`dronefly 3f929b9`, `dronefly-doc 00f3ea4`): INSTALL.md was Downloader-only - it
+said nothing about running from a checkout, which is how the bots run and the only route
+that works for 0.7. It now has "Running from a checkout": `git clone` -> `./setup.sh` ->
+`uv run redbot-setup` / `uv run redbot <Instance>` from `dronefly-monorepo` -> `[p]addpath
+<p>/dronefly` + `[p]load inatcog` (and `ebirdcog`), the optional intents, `dronefly-miner
+build` for autocompletion, `./setup.sh update` + `[p]reload`, and the warning that
+`[p]addpath` only works in that virtualenv (the `dronefly-*` libs are not on PyPI; the 0.7
+code needs the fork's pins). README links to it from the Downloader status section;
+`dronefly-doc`'s "see the Installation instructions below" (which pointed at nothing) now
+links to INSTALL.md.
+
 ### `inatcog` Downloader install: stated as unavailable, `legacy-0.6` branch to use
 
 **Done 2026-12-27** (`dronefly 7c26e9a`). `[p]cog install Dronefly inatcog` fails for
