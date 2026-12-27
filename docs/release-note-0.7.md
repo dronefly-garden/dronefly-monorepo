@@ -1,7 +1,8 @@
-# Release note: Dronefly 0.7 (draft)
+# Release note: Dronefly 0.7
 
-**Status: draft, to post after `cutover-0.7.md` §7.** Not yet deployed: the code is on
-`main` at `v0.7.0.dev1` (2026-12-27) and production is still on 0.6.
+**Status: ready to post - 0.7 is live.** Production (Dronefly and SeedWasp) was cut over to
+the 0.7 set on 2026-12-27; production and the standby are on the same refs and
+`check_standby` passes all 49 checks. `cutover-0.7.md` §6-§7 record the cutover.
 
 Audience: the people in the Dronefly (and SeedWasp) support servers. Nothing here asks
 them to do anything.

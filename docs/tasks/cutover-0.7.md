@@ -1,11 +1,14 @@
 # Cutover plan: 0.7 (workspace DB) onto the production bots
 
-Status: **§3-§6 done 2026-12-27 and §7 is in progress: the matched set is merged and tagged
-`v0.7.0.dev1`, the standby is aligned at the tag, and production has the tag checked out with
-the 0.7 venv - Dronefly and SeedWasp restarted and migrated, Dumbo and Polistes still to
-restart.** Written 2026-12-23 to survive an interruption; every claim below was verified that
-day. Related: `core-writable-workspace.md` (what the release is), `hosts.md`
-(primary/standby state), `backlog.md` (what is deliberately out of scope).
+Status: **§3-§8 done 2026-12-27 - 0.7 is live and the close-out written.** The matched set is
+merged and tagged `v0.7.0.dev1`, production and the standby are on the same refs (the venv on
+the 0.7 dependency set, the Red fork on `dronefly/3.5`), Dronefly and SeedWasp migrated to
+schema-5 `workspace.db`s, Dumbo and Polistes were restarted last, `check_standby` passes all
+49 checks, and the first 0.7 backup is published and verified. What remains is housekeeping
+and decay automation (see `backlog.md`, Parked). Written 2026-12-23 to survive an
+interruption; every claim below was verified that day. Related: `core-writable-workspace.md`
+(what the release is), `hosts.md` (primary/standby state), `release-note-0.7.md` (the user
+post), `backlog.md` (what is deliberately out of scope).
 
 ## Update 2026-12-27 (later): §6 done, §7 in progress, first regression fixed
 
@@ -460,17 +463,24 @@ that fails silently if skipped.
 **Rollback**: 0.7 never writes Red Config, so revert = restore the §7.1 tarball + check out the
 old refs + restart. Write that sentence into the release note so nobody improvises at 2am.
 
-## 8. Close-out (Thursday)
+## 8. Close-out (Thursday) - **done 2026-12-27**
 
-- Backlog: move the cutover-adjacent items, add anything discovered.
-- `hosts.md`: post-cutover state (prod refs = tag, DBs present, backup checkpoint live).
-- `core-writable-workspace.md`: phase status, and carry forward or close the "Follow-ups (next)".
-- Release note for users: intents disclosure in `,mydata`/help, the fork banner, per-instance DB
-  (nothing they must do), rollback caveat. Also mention alias-write permissions: leaving
-  `manage_places_role` / `manage_projects_role` unset still trusts users known in the server, but
-  a configured role that no longer exists now denies instead of silently widening to those users.
-- Housekeeping: delete `~/bin/backup_redbot.old` and `~/bin/dronefly-miner-old.sh`; delete
-  `~/bin/backup_redbot.pre-symlink` after one clean night; schedule `bin/check_standby` weekly.
+- Backlog: the standby alignment moved to Done; the decay automation, the failover drill and
+  the script housekeeping, and a Dumbo/Polistes fork smoke test are Parked; the `react` counts
+  and "our own stats module" items added during the cutover stay Parked.
+- `hosts.md`: post-cutover state under *After the cutover* - the ref table for both hosts,
+  venv, unit, DBs, backup, `check_standby` 49/49.
+- `core-writable-workspace.md`: Steps 1-3 marked live; the follow-ups remain open (Bombus,
+  CLI writable commands, badge cache TTL, satellite `member_event` inheritance, the optional
+  participant indicator, the stale-dev-env cleanup).
+- Release note: `release-note-0.7.md` marked ready to post (intents disclosure in
+  `,mydata`/help, the fork banner, per-instance DB, the alias-permission edge, the new
+  workspace-DB error, and the rollback sentence for the internal notes).
+- Housekeeping: **still to do on `bgpc` as `redbot`** - delete `~/bin/backup_redbot.old` and
+  `~/bin/dronefly-miner-old.sh`; delete `~/bin/backup_redbot.pre-symlink` after one clean
+  night; schedule `bin/check_standby` weekly (cron, e.g.
+  `0 6 * * 0 /home/redbot/dronefly-bots/bin/check_standby --quiet >> /home/redbot/logs/check_standby.log 2>&1`).
+  Tracked in `backlog.md` Parked with the rest of the standby decay.
 
 ## Decisions needed (mine, if you don't overrule)
 

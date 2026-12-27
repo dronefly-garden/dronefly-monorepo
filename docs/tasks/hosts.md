@@ -1,19 +1,17 @@
 # Hosts: primary, standby, and what a failover actually takes
 
 Status: verified 2026-12-23 against both hosts with `dronefly-bots/bin/check_standby`
-(which reproduces every claim here, read-only, in about a minute). The primary's refs and
-the standby's failures were re-verified 2026-12-27, the day the repos merged to `main` and
-took the `v0.7.0.dev1` tag: production had not moved. The standby pass (`cutover-0.7.md` §6)
-was then walked the same day, and by the end of the day production was on the 0.7 set too:
-`check_standby` reports **46 passed, 3 failed** (two primary repos behind `main`, and
-`dronefly-core`'s branch name). See *After the 0.7 merge* below.
+(which reproduces every claim here, read-only, in about a minute), and **re-verified after
+the 0.7 cutover on 2026-12-27: production and the standby are on the same refs and the audit
+passes all 49 checks**. The sections below keep the history of that day (the 12-23 state, the
+standby pass and the cutover) - see *After the cutover* for the current state.
 
 The bots are pull-based (Discord gateway), so there is no DNS or load balancer to
 flip: a failover means restoring data and starting services somewhere else. The
 standby is a *cold* one - it receives tarballs and nothing else - which is why it
 drifts without anyone noticing.
 
-| | primary | standby |
+| (as of 2026-12-23; see *After the cutover* for the current state) | primary | standby |
 |---|---|---|
 | host | `bgpc` (Halifax) | `atutuwej.wrweo.ca` |
 | role | runs Dronefly, Dumbo, Polistes, SeedWasp | receives `redbot-setup backup` tarballs |
@@ -46,26 +44,45 @@ Note the mix: production is *not* on the fork yet (the venv resolves Red from Py
 3.5.26 while the checkout sits on a 2024 branch), and `dronefly-core` is on a feature
 branch. The standby has to mirror what production runs, not an idealised branch.
 
-## After the 0.7 merge (2026-12-27)
+## After the cutover (2026-12-27)
 
-The repos are on `main` at `v0.7.0.dev1` (SHAs in `cutover-0.7.md`). By the end of 2026-12-27
-**production has moved to the 0.7 set** (`dronefly` at `4943764` with the alias fix,
-`dronefly-core` on its feature branch, the fork on `dronefly/3.5`, venv on the 0.7 dependency
-set) and Dronefly and SeedWasp were restarted and migrated; Dumbo and Polistes do not load
-inatcog and are deliberately left for last. The standby has been updated to `main` too, so
-the remaining `check_standby` delta is 3: `dronefly-monorepo` and `dronefly-bots` HEADs (the
-primary is behind GitHub `main` by the 12-27 doc/checklist commits - pull as `redbot`) and
-`dronefly-core`'s branch (primary on the merged `feature/core-writable-workspace`, standby on
-`main` at the same commit `9452449`) - `46 passed, 3 failed`.
+**Production moved to the 0.7 set on 2026-12-27, and the standby matches it check for check**
+(`check_standby --quiet`: **49 passed, 0 failed**). Both hosts run the same refs:
 
-The order matters and is forced: `cogs.toml` on Apis first (the cutover is also a Red fork
-rebase plus an aiohttp/Python bump), then §6 aligns this standby at the tag, then §7 moves
-production. **`cogs.toml` was walked on Apis on 2026-12-27** (18 passed, 2 accepted soft
-failures, 2 skipped - `cutover-0.7.md` item 1), so §6 is next. Doing §6 at the tag *before*
-§7 is the point: from 0.7 the tarballs carry a schema-5 workspace DB, and a standby on 0.5.x
-code cannot restore one.
+| repo | branch | HEAD |
+|---|---|---|
+| `dronefly-monorepo` | `main` | `99a456d` |
+| `dronefly` | `main` | `4943764` |
+| `dronefly-core` | `main` | `9452449` |
+| `dronefly-discord` | `main` | `929a9c2` |
+| `dronefly-cli` | `main` | `db9324c` |
+| `dronefly-miner` | `main` | `c830976` |
+| `Red-DiscordBot` | `dronefly/3.5` | `ed393aea` |
+| `dronefly-bots` | `main` | `0ed473c` |
 
-## What a failover would take today
+- Venv: pyenv `3.11.10`, `Red-DiscordBot 3.5.26` (the fork), `aiohttp 3.14.5`, `filelock
+  4.5.1`, `dronefly-core/-discord/-miner 0.7.0.dev1` on both hosts.
+- `red@.service` is the same unit on both (ExecStart through `uv run --directory ...`), the
+  four instance units (`red@Dronefly|Dumbo|Polistes|SeedWasp.service`) are enabled on the
+  standby and not started; `red.env` on the standby carries the primary's `RED_ARGS_*` lines.
+  The legacy pyenv `red-3.5`, the 2022 user unit and the `python3.9` shims are gone.
+- Instance data: **Dronefly and SeedWasp have their schema-5 `workspace.db`** (imported from
+  Red JSON at restart; the `red_import_done` cookie is set); Dumbo and Polistes do not load
+  inatcog, so they have none - they were restarted last, all their cogs load on the fork,
+  and their cogs were updated to the 2026-12-27 repo commits.
+- Backups: the first 0.7 set (`2026-12-27T13-43Z`) is published to both mirrors and its
+  Dronefly DB passes `pragma integrity_check`; the pre-copy `PRAGMA wal_checkpoint(TRUNCATE)`
+  leaves a 0-byte `-wal` in the tarball (the `-shm`/zero-length `-wal` ride along because the
+  bot keeps them open) - see `cutover-0.7.md` §7 step 9.
+
+The order that got there, for the record: `cogs.toml` on Apis first (18 passed, 2 accepted
+soft failures, 2 skipped), then §6 aligned this standby at the `v0.7.0.dev1` tag, then §7
+moved production. The day's intermediate audit counts were 11/28 -> 28/21 -> 40/9 -> 46/3 ->
+48/1 -> 49/0. One regression was found and fixed on the way (workspace place/project aliases
+resolved only by autocomplete; `dronefly 4943764`, deployed the same day) - the details are
+in `cutover-0.7.md`.
+
+## What a failover would have taken before §6 (2026-12-23)
 
 `check_standby` on 2026-12-23: **11 passed, 28 failed** (39 checks), after the backup
 repair described below. The instance data directories, `taxa.db`, free space, the tarball
@@ -83,17 +100,15 @@ mirror (current as of 2026-12-23) and the unit file's presence are in place. Mis
    reads. Confirm it is present and current on the standby (it is root-owned and
    readable only by root, so this check needs `sudo`).
 
-**After the standby pass (2026-12-27)** all four are closed: the eight checkouts are there
-at the `v0.7.0.dev1` tag (with `Red-DiscordBot` on `dronefly/3.5` and `dronefly-bots` on
-`main`), the venv is the 0.7 dependency set on pyenv's `3.11.10`, the unit is the primary's
-(`ExecStart` through `uv run --directory`), the four `red@<Bot>.service` instances are
-enabled (not started), and `red.env` carries the primary's `RED_ARGS_*` lines.
-`check_standby --quiet`: **28 passed, 21 failed**, the 21 being only the §7 delta - the
-branch/HEAD comparisons, `Red-DiscordBot`'s origin and five package versions, all of which
-go green when `cutover-0.7.md` §7 moves production to the same refs and env. The standby is
-therefore a valid failover target for a 0.7 production; failing over *before* §7 would work
-too (the 0.7 code imports a 0.6-era Red JSON tarball), but the two hosts would be on
-different versions.
+**After the standby pass (2026-12-27)** all four were closed: the eight checkouts at the
+`v0.7.0.dev1` tag (with `Red-DiscordBot` on `dronefly/3.5` and `dronefly-bots` on `main`),
+the venv on the 0.7 dependency set with pyenv's `3.11.10`, the primary's unit (`ExecStart`
+through `uv run --directory`), the four `red@<Bot>.service` instances enabled (not started),
+and `red.env` carrying the primary's `RED_ARGS_*` lines. The audit at that point was 28
+passed / 21 failed, all of it the §7 delta, and after §7 moved production and the standby
+was updated to `main` the same day the audit reads **49 passed / 0 failed** (see *After the
+cutover* above). The standby is a valid failover target - and a cold one still: services
+enabled, never started.
 
 ## The backup path bug (2026-12-21 .. 2026-12-23) - repaired
 

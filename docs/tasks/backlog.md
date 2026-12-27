@@ -59,29 +59,30 @@ venv resolves Red 3.5.26 from PyPI and `/home/redbot/Red-DiscordBot` sits on
 a trap while production is on stock Red: a restore into stock Red would ignore or reject
 the extra data. Item (1) works on stock Red and should be done regardless.
 
-### Standby host: align it with the monorepo layout, then keep it current
+### Standby: automate the decay (nightly refresh, weekly check_standby) and drill it
 
-**Recorded 2026-12-23.** See `docs/tasks/hosts.md` for the verified gap list.
+**Recorded 2026-12-23 with the standby item; the align pass is done (see Done) but the
+automation is not.** The standby is aligned at the 0.7 set and `check_standby` passes all 49
+checks (`hosts.md`), but it is still refreshed by hand, so "ready" decays the moment production
+is redeployed.
 
-`atutuwej.wrweo.ca` is a cold standby: it receives daily tarballs and nothing else, so its
-runtime has drifted to a legacy single-repo checkout (dronefly 0.5.3, Red 3.5.24 in a
-pyenv env) with `red@.service` disabled and pointed at that pyenv interpreter. A failover
-today needs the eight checkouts, a `uv sync --locked`, a new unit, and secrets before it
-can start a bot.
+**What remains.** (1) A nightly `git fetch` + `git checkout <primary sha>` + `uv sync --locked`
+on the standby (safe - it runs nothing). (2) `bin/check_standby` on a schedule, weekly and in
+the release pass, so a gap is reported before it is needed; the checker exits non-zero, so it
+can gate a release. (3) The failover drill (`checklists/failover.toml`): stop one bot on the
+primary, start it on the standby, check a command, then reverse - a standby that has never run
+a bot is a plan, not a capability. (4) Housekeeping from `cutover-0.7.md` §8: delete
+`~/bin/backup_redbot.old` and `~/bin/dronefly-miner-old.sh`, and `~/bin/backup_redbot.pre-symlink`
+after one clean night.
 
-**What.** Do the "Making the standby ready" pass in `hosts.md` (clone the repos at
-production's refs, `uv sync --locked`, install the primary's unit + `red.env`, retire the
-pyenv and user-unit paths), then drill it: move one bot over for a few minutes and back.
+### Dumbo and Polistes third-party cogs: smoke test on the fork
 
-**Then.** Automate the decay: a nightly `git fetch` + `git checkout <primary sha>` +
-`uv sync --locked` on the standby (safe - it runs nothing), and `bin/check_standby` on a
-schedule (weekly and in the release pass) so a gap is reported before it is needed. The
-checker exits non-zero, so it can gate a release.
-
-**Why it cannot wait for 0.7:** from 0.7 the backup tarballs carry a schema-versioned
-workspace DB inside the instance dir. A standby still on 0.5.x code cannot read a restored
-0.7 database, so "restore the newest tarball" stops working at the same moment the release
-ships.
+**Recorded 2026-12-27.** Both were restarted on 0.7 last and their cogs updated to the
+2026-12-27 repo commits (`dronefly-bots` README), and all their cogs load - but their *own*
+cog sets (Dumbo: 29 packages; Polistes: 18) were never exercised by `cogs.toml`, which covers
+Dronefly's and SeedWasp's set. They are best-effort for 0.7 and nobody has reported anything;
+if one of their cogs misbehaves on the fork (aiohttp 3.14 / Red 3.5.26 fork) the decision tree
+in `third-party-cogs.md` applies, same as for Dronefly's.
 
 ### Alert when Apis loses a privileged intent
 
@@ -301,6 +302,21 @@ server. It is deliberate and documented in the `inat set` help; reconsider only 
 form proves confusing in a checklist or support context.
 
 ## Done
+
+### Standby host aligned with the monorepo layout (0.7 cutover)
+
+**Done 2026-12-27** (`cutover-0.7.md` §6; `hosts.md` *After the cutover*). The standby
+`atutuwej.wrweo.ca` had drifted to a legacy single-repo checkout (dronefly 0.5.3, Red 3.5.24
+in a pyenv env) with `red@.service` disabled and pointed at that pyenv interpreter. As
+`redbot`/root on the standby: `uv` installed; the eight repos cloned at `v0.7.0.dev1` and
+later updated to `main` alongside production; `uv sync --locked` on pyenv's `3.11.10`; the
+primary's `red@.service` + `red.env` installed; the four `red@<Bot>.service` instance units
+enabled (not started - `systemctl enable red@.service` alone enables no instance, so
+`check_standby` now checks each one); the legacy user unit, pyenv `red-3.5` and `python3.9`
+shims retired; practice data restored. `check_standby` went 11/28 -> 28/21 -> 40/9 -> 46/3 ->
+48/1 -> **49 passed, 0 failed**. Two checker gaps were closed on the way: per-instance
+enablement, and origins compared without a trailing `.git`. The decay automation, the
+failover drill and the script housekeeping remain in the Parked item above.
 
 ### `inatcog/info.json` requirements mirrored from the bot pyproject
 

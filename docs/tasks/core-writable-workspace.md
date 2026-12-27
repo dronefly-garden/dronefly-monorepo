@@ -1,11 +1,17 @@
 # Task: Core writable workspace/config contract + Red Config migration + Bombus onboarding (Phase C)
 
-Status: **Steps 1-3 landed and merged to `main` as `v0.7.0.dev1` (2026-12-27); Step 4
-(Bombus) and the follow-ups below remain.** Updated 2026-12-27.
+Status: **Steps 1-3 are live: merged to `main` as `v0.7.0.dev1` and cut over to production on
+2026-12-27 (`cutover-0.7.md` §6-§7); Step 4 (Bombus) and the follow-ups below remain.**
+Updated 2026-12-27.
 
-Merged 2026-12-27 with the rest of the matched set (`cutover-0.7.md` §4-§5, SHAs there);
-production is still on 0.6 until §6 (standby) and §7 (cutover) are walked, and the
-`cogs.toml` checklist is still to run. Permissions landed on 12-26
+Cut over the same day: production's `redbot` checkouts and venv are on the 0.7 set (the Red
+fork `dronefly/3.5`), **Dronefly and SeedWasp** imported their Red JSON into per-instance
+schema-5 `workspace.db`s at restart, **Dumbo and Polistes** (no inatcog, so no workspace DB)
+were restarted last and their cogs updated, and `check_standby` passes all 49 checks (see
+`hosts.md` *After the cutover*). The `cogs.toml` checklist was walked on Apis before §7
+(18 passed, 2 accepted soft failures, 2 skipped). One post-cutover regression was fixed the
+same day: workspace place/project aliases were resolved only by iNat autocomplete in queries
+(`dronefly 4943764`; `inatcog/tests/test_workspace_aliases.py`). Permissions landed on 12-26
 (`dronefly/core/permissions.py`, see *Permissions & roles* below).
 
 Related completed work:
