@@ -126,6 +126,16 @@ Run as `redbot` on `atutuwej`, from the same refs the primary is on. This is the
 2. **Materialise the environment**: `uv sync --locked` in `dronefly-monorepo`. The
    pyenv 3.11.10 interpreter is already present; `.python-version` in the monorepo pins
    what uv will look for.
+
+   Checked 2026-12-27, two things to know before running this as `redbot`:
+   - **`uv` is not installed on the standby.** `~redbot/.local/bin` has no `uv`, so the
+     standalone installer has to be run there first (the primary's is at
+     `/home/redbot/.local/bin/uv`).
+   - **The venv's Python must be pyenv's 3.11.10**, not whatever 3.11 uv would download:
+     `check_standby` compares the venv's `sys.version_info` with the primary's, which is
+     `3.11.10` from pyenv, and a uv-managed 3.11.x would report the mismatch. Run it in
+     `redbot`'s pyenv shell (`pyenv init` is in `~redbot/.bashrc`) so uv finds that
+     interpreter, and confirm with `dronefly-monorepo/.venv/bin/python -V`.
 3. **Install the unit** so the standby's service is the primary's service: copy
    `/etc/systemd/system/red@.service` (ExecStart must be
    `uv run --directory /home/redbot/dronefly-monorepo ...`), copy

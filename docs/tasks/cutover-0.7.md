@@ -74,6 +74,11 @@ recoverable.
    still on the 2026-12-23 refs on 2026-12-27 (re-verified read-only): monorepo `main`
    `c313490`, bot `red-3.5.26` `fb07d0f`, core on the feature branch `fd9cbe5`, discord
    `caa8b62`, cli `75b9dd9`, miner `023f763`, Red `3.5.8-fixes` `8e118733`.
+   One small extra: production's `~/dronefly-bots` is at `506338d`, behind `main`'s
+   `023346a`. Its `bin/backup_redbot` is byte-identical to the current one (the WAL
+   checkpoint fix is in), only checklists/README changed - but `check_standby` compares
+   HEADs, so `git -C ~/dronefly-bots pull` (as `redbot`) belongs in §7 to keep the standby
+   and primary equal.
 
 ## Update 2026-12-25: state at hand-off (read this before the plan below)
 
