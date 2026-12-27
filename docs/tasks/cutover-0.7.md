@@ -16,8 +16,12 @@ day. Related: `core-writable-workspace.md` (what the release is), `hosts.md`
   `Red-DiscordBot ed393aea`, `dronefly-bots 580104b`) and the venv is the 0.7 set on pyenv
   3.11.10 (`Red-DiscordBot 3.5.26`, `aiohttp 3.14.5`, `filelock 4.5.1`,
   `dronefly-core/-discord/-miner 0.7.0.dev1`). **Dronefly and SeedWasp were restarted
-  (12:45Z / 12:52Z) and imported their Red JSON into schema-5 `workspace.db`s; Dumbo and
-  Polistes are still on their 2026-12-24 processes and have no `workspace.db` yet.**
+  (12:45Z / 12:52Z) and imported their Red JSON into schema-5 `workspace.db`s, and inatcog
+  was reloaded on both after the alias fix; Apis and CuckooBee were restarted too. Dumbo and
+  Polistes do not load inatcog at all** (no dronefly modules - they share only the venv), so
+  they have no workspace DB to create and would only pick up the patched Red when restarted;
+  **that is deliberately left for last**, because their own modules have not been tested
+  against the fork and they are best-effort for 0.7.
 - **First post-cutover regression - found and fixed.** `,tab birds from cantest` answered
   "Place not found." `dronefly-core`'s `match_place` / `match_project` call
   `workspace.inat_place_id()` / `inat_project_id()`, but the bot adapter

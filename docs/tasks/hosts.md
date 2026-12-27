@@ -26,7 +26,9 @@ drifts without anyone noticing.
 | instance data | `~/.local/share/<Bot>` (Red JSON) | same paths, restored 2026-05-11 |
 | backups | `~/backups/redbot` -> `hope.edennet` (port 2202) + `atutuwej`, 04:00 daily | 3,272 tarballs mirrored in |
 
-Primary checkouts and what they are actually on (2026-12-23):
+Primary checkouts and what they are actually on (2026-12-23; **superseded by the 2026-12-27
+cutover** - production is now at the tag, `dronefly` at `4943764`, with `dronefly` and
+`dronefly-core` on their branches; `check_standby`: 40 passed, 9 failed):
 
 | repo | branch | HEAD |
 |---|---|---|
@@ -45,12 +47,13 @@ branch. The standby has to mirror what production runs, not an idealised branch.
 
 ## After the 0.7 merge (2026-12-27)
 
-The repos are on `main` at `v0.7.0.dev1` (SHAs in `cutover-0.7.md`), but **production is
-still on the 2026-12-23 refs above** - re-verified read-only the same day. The standby has
-been aligned at the tag (`cutover-0.7.md` §6, same day), so the table above is still the
-truth about production and the standby is ready except for the §7 delta (branch/HEAD
-comparisons, the fork origin for `Red-DiscordBot`, 5 package versions), which §7 closes by
-landing the same refs and env on production.
+The repos are on `main` at `v0.7.0.dev1` (SHAs in `cutover-0.7.md`). By the end of 2026-12-27
+**production has moved to the 0.7 set** (`dronefly` at `4943764` with the alias fix,
+`dronefly-core` on its feature branch, the fork on `dronefly/3.5`, venv on the 0.7 dependency
+set) and Dronefly and SeedWasp were restarted and migrated; Dumbo and Polistes do not load
+inatcog and are deliberately left for last. The standby is aligned at the tag, so the
+remaining `check_standby` delta is 9: the branch/HEAD comparisons (production is on branches
+and a few commits ahead; the standby is detached at the tag) - `40 passed, 9 failed`.
 
 The order matters and is forced: `cogs.toml` on Apis first (the cutover is also a Red fork
 rebase plus an aiohttp/Python bump), then §6 aligns this standby at the tag, then §7 moves
