@@ -70,6 +70,13 @@ recoverable.
    (`extendedmodlog`, `fifo`, `rss`, `rssnotifier`, `say`, `timezone`, `welcome`). The automated
    half is green on Apis (`check_cogs Apis --resolve 3.12 3.13 3.14`: `all cogs ok`) and the
    pre-flight backup is taken; the README commit table in `dronefly-bots` records the new pins.
+   *The 24 h soak (section 7) is being skipped as a gate*: the operator's call (2026-12-27),
+   since Apis is a dev instance with no users. The walk stops after section 6; Apis stays up,
+   so the `latest.log` greps (tracebacks, `Task exception was never retrieved`, `Task was
+   destroyed but it is pending`) can still be run before §7 - the five now-loaded third-party
+   cogs are live on the fork only here and on production after the cutover, so that grep is the
+   remaining check on their loops (`botstatus`, `commandstats`, `fifo`'s scheduler, `retrigger`'s
+   120 s task) and should not also be skipped.
 2. **§6 standby.** `check_standby --quiet` on 2026-12-27: **11 passed, 28 failed** (no
    repos, no venv, unit disabled and pointing at the `red-3.5` pyenv, 3.11 interpreter
    missing). Needs sudo on `atutuwej.wrweo.ca` as `synrg`: writing `/home/redbot`, installing
