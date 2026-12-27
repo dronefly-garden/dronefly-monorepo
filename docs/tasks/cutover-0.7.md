@@ -87,21 +87,30 @@ recoverable.
    cogs are live on the fork only here and on production after the cutover, so that grep is the
    remaining check on their loops (`botstatus`, `commandstats`, `fifo`'s scheduler, `retrigger`'s
    120 s task) and should not also be skipped.
-2. **§6 standby.** `check_standby --quiet` on 2026-12-27: **11 passed, 28 failed** (no
-   repos, no venv, unit disabled and pointing at the `red-3.5` pyenv, 3.11 interpreter
-   missing). Needs sudo on `atutuwej.wrweo.ca` as `synrg`: writing `/home/redbot`, installing
-   `/etc/systemd/system/red@.service` and `red.env` is root work and `/home/redbot` is
-   `redbot`-owned.
+2. **§6 standby: done as far as it can go before §7.** Walked on `atutuwej.wrweo.ca` on
+   2026-12-27 (as `redbot`, with root for the unit): `uv` installed, the eight repos cloned
+   (the six `dronefly-*` checked out at the `v0.7.0.dev1` tag, `Red-DiscordBot` on
+   `dronefly/3.5` @ `ed393aea`, `dronefly-bots` at `main`), `uv sync --locked` with pyenv's
+   `3.11.10`, the primary's `red@.service` + `red.env` installed, the four instance units
+   enabled (`red@Dronefly.service` etc. - enabling the bare template enables nothing),
+   practice data restored, and the legacy paths retired. `check_standby --quiet`:
+   **28 passed, 21 failed**, and all 21 are the §7 delta - 7 branch + 8 HEAD comparisons
+   (standby detached at the tag, primary still on the 12-23 refs), `Red-DiscordBot` origin
+   (`Cog-Creators` on production vs our fork), and 5 package versions (`aiohttp 3.14.5`,
+   `filelock 4.5.1`, `dronefly-core/-discord/-miner 0.7.0.dev1`). They go green only when
+   §7 lands the same refs and env on production.
+   Two `check_standby` gaps were found and closed on the way: per-instance enablement is now
+   checked separately from the template, and origins compare without the trailing `.git`.
 3. **§7 production.** `systemctl restart red@<Instance>` and the `/home/redbot` checkouts are
    `redbot`/root work on `bgpc`; from `synrg` there is no passwordless sudo. Production was
    still on the 2026-12-23 refs on 2026-12-27 (re-verified read-only): monorepo `main`
    `c313490`, bot `red-3.5.26` `fb07d0f`, core on the feature branch `fd9cbe5`, discord
    `caa8b62`, cli `75b9dd9`, miner `023f763`, Red `3.5.8-fixes` `8e118733`.
    One small extra: production's `~/dronefly-bots` is at `506338d`, behind `main`'s
-   `023346a`. Its `bin/backup_redbot` is byte-identical to the current one (the WAL
-   checkpoint fix is in), only checklists/README changed - but `check_standby` compares
-   HEADs, so `git -C ~/dronefly-bots pull` (as `redbot`) belongs in §7 to keep the standby
-   and primary equal.
+   `023346a`+ (now `580104b`, after the checklist fixes of 12-27). Its `bin/backup_redbot` is
+   byte-identical to the current one (the WAL checkpoint fix is in), only checklists/README
+   changed - but `check_standby` compares HEADs, so `git -C ~/dronefly-bots pull` (as
+   `redbot`) belongs in §7 to keep the standby and primary equal.
 
 ## Update 2026-12-25: state at hand-off (read this before the plan below)
 

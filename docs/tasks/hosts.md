@@ -3,8 +3,9 @@
 Status: verified 2026-12-23 against both hosts with `dronefly-bots/bin/check_standby`
 (which reproduces every claim here, read-only, in about a minute). The primary's refs and
 the standby's failures were re-verified 2026-12-27, the day the repos merged to `main` and
-took the `v0.7.0.dev1` tag: production had not moved, and `check_standby` still reports 11
-passed, 28 failed. See *After the 0.7 merge* below.
+took the `v0.7.0.dev1` tag: production had not moved. The standby pass (`cutover-0.7.md` §6)
+was then walked the same day, and `check_standby` reports **28 passed, 21 failed** - every
+failure is the §7 delta. See *After the 0.7 merge* below.
 
 The bots are pull-based (Discord gateway), so there is no DNS or load balancer to
 flip: a failover means restoring data and starting services somewhere else. The
@@ -45,9 +46,11 @@ branch. The standby has to mirror what production runs, not an idealised branch.
 ## After the 0.7 merge (2026-12-27)
 
 The repos are on `main` at `v0.7.0.dev1` (SHAs in `cutover-0.7.md`), but **production is
-still on the 2026-12-23 refs above** - re-verified read-only the same day - and the standby
-has not been touched. So the table above is still the truth about production, and the
-standby gap below is unchanged until `cutover-0.7.md` §6 and §7 are done.
+still on the 2026-12-23 refs above** - re-verified read-only the same day. The standby has
+been aligned at the tag (`cutover-0.7.md` §6, same day), so the table above is still the
+truth about production and the standby is ready except for the §7 delta (branch/HEAD
+comparisons, the fork origin for `Red-DiscordBot`, 5 package versions), which §7 closes by
+landing the same refs and env on production.
 
 The order matters and is forced: `cogs.toml` on Apis first (the cutover is also a Red fork
 rebase plus an aiohttp/Python bump), then §6 aligns this standby at the tag, then §7 moves
@@ -73,6 +76,18 @@ mirror (current as of 2026-12-23) and the unit file's presence are in place. Mis
 4. **Secrets.** `/etc/systemd/system/red.env` is the token/credential file the unit
    reads. Confirm it is present and current on the standby (it is root-owned and
    readable only by root, so this check needs `sudo`).
+
+**After the standby pass (2026-12-27)** all four are closed: the eight checkouts are there
+at the `v0.7.0.dev1` tag (with `Red-DiscordBot` on `dronefly/3.5` and `dronefly-bots` on
+`main`), the venv is the 0.7 dependency set on pyenv's `3.11.10`, the unit is the primary's
+(`ExecStart` through `uv run --directory`), the four `red@<Bot>.service` instances are
+enabled (not started), and `red.env` carries the primary's `RED_ARGS_*` lines.
+`check_standby --quiet`: **28 passed, 21 failed**, the 21 being only the §7 delta - the
+branch/HEAD comparisons, `Red-DiscordBot`'s origin and five package versions, all of which
+go green when `cutover-0.7.md` §7 moves production to the same refs and env. The standby is
+therefore a valid failover target for a 0.7 production; failing over *before* §7 would work
+too (the 0.7 code imports a 0.6-era Red JSON tarball), but the two hosts would be on
+different versions.
 
 ## The backup path bug (2026-12-21 .. 2026-12-23) - repaired
 
