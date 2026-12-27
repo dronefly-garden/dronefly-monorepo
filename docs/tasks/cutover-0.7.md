@@ -161,8 +161,8 @@ irreversible. All of this is in `.clinerules`.
   standby and §7 cutover remain.
 - Manual checklists on the rebuilt fork (Apis first). `cogs.toml` needs Apis brought up to
   Dronefly's cogs at Dronefly's commits (its first pre-flight step); the commands in it are from
-  Red's source, untried. - **still open: smoke, intents and config-layer are done, `cogs.toml`
-  is not.**
+  Red's source, untried. - **smoke, intents and config-layer were done; `cogs.toml` was walked
+  on 2026-12-27 (18 passed, 2 soft failures accepted, 2 skipped - see item 1 above).**
 - `dronefly/inatcog/info.json` has drifted from the bot's pyproject, which `.clinerules` says it
   must mirror: `filelock>=3.13.3` against `>=4.3.2,<5`, and Red capped `<3.6` against `<4`.
   Downloader installs are unsupported this series, so nothing is broken, but decide which is right.

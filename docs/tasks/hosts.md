@@ -51,8 +51,10 @@ standby gap below is unchanged until `cutover-0.7.md` §6 and §7 are done.
 
 The order matters and is forced: `cogs.toml` on Apis first (the cutover is also a Red fork
 rebase plus an aiohttp/Python bump), then §6 aligns this standby at the tag, then §7 moves
-production. Doing §6 at the tag *before* §7 is the point: from 0.7 the tarballs carry a
-schema-5 workspace DB, and a standby on 0.5.x code cannot restore one.
+production. **`cogs.toml` was walked on Apis on 2026-12-27** (18 passed, 2 accepted soft
+failures, 2 skipped - `cutover-0.7.md` item 1), so §6 is next. Doing §6 at the tag *before*
+§7 is the point: from 0.7 the tarballs carry a schema-5 workspace DB, and a standby on 0.5.x
+code cannot restore one.
 
 ## What a failover would take today
 
