@@ -19,9 +19,9 @@ day. Related: `core-writable-workspace.md` (what the release is), `hosts.md`
   (12:45Z / 12:52Z) and imported their Red JSON into schema-5 `workspace.db`s, and inatcog
   was reloaded on both after the alias fix; Apis and CuckooBee were restarted too. Dumbo and
   Polistes do not load inatcog at all** (no dronefly modules - they share only the venv), so
-  they have no workspace DB to create and would only pick up the patched Red when restarted;
-  **that is deliberately left for last**, because their own modules have not been tested
-  against the fork and they are best-effort for 0.7.
+  they have no workspace DB to create; they were restarted last that day and **all their cogs
+  load on the fork** - the startup out-of-date notices were cleared by updating their cogs
+  (now on the same repo commits as the other four; README table refreshed).
 - **First post-cutover regression - found and fixed.** `,tab birds from cantest` answered
   "Place not found." `dronefly-core`'s `match_place` / `match_project` call
   `workspace.inat_place_id()` / `inat_project_id()`, but the bot adapter
@@ -50,7 +50,10 @@ day. Related: `core-writable-workspace.md` (what the release is), `hosts.md`
   is behind GitHub `main` by the 12-27 doc/checklist commits: `git pull --ff-only` as `redbot`)
   and `dronefly-core`'s branch (primary still on the merged
   `feature/core-writable-workspace`, standby on `main` at the same commit `9452449`:
-  `git checkout main` on production). **First 0.7 backup taken 13:43Z** (after restarting
+  `git checkout main` on production). After those pulls and the `dronefly-core` branch switch
+  to `main`, and after the Dumbo/Polistes restarts, `check_standby`: **48 passed, 1 failed** -
+  only `dronefly-monorepo` HEAD remains (both hosts behind `main` by the last doc commits).
+  **First 0.7 backup taken 13:43Z** (after restarting
   Dronefly and SeedWasp): two `checkpointed` lines (Dumbo and Polistes do not load inatcog),
   all four `backed up`, and the set mirrored to the standby with identical names/sizes. The
   tarball's `cogs/INatCog/workspace.db` passes `pragma integrity_check` (schema 5, 2631
