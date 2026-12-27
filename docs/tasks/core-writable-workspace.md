@@ -102,8 +102,8 @@ Ports inject (2) and (4), so Core stays free of Discord/iNat transport. Confirme
 - the badge appears for a registered member of the `ever` project and disappears immediately after
   `,user remove` in that server;
 - there is no badge for iNat project members who are not registered/`known_in` on the server -
-  correct by design, because the same check grants shared place/project alias writes
-  (`checks._can_manage`);
+  correct by design: `is_member()` is one of the independent grants for shared place/project
+  alias writes (see *Permissions & roles* below);
 - a workspace with **no** `member_event` shows no badge for anyone. `member_event` is set
   automatically only by a **main** `ever` event (`WorkspaceConfig.set_events`); today only guild
   `615263302485803019` has one (`[p]inat set event ever 48611 True` configures another).
@@ -114,6 +114,41 @@ the badge always failed closed even with a correct DB. It now goes through
 `LayeredContextWorkspace.project_observed_by_ids()`, which calls `cog.api.get_projects()` on demand
 (`INatAPI` caches per id, so a cold cache still resolves) and fails closed on `LookupError`.
 `build_user_profile()` ordering in Core was deliberately left unchanged.
+
+## Permissions & roles (verified 2026-12-26)
+
+`dronefly/core/permissions.py` owns the capability -> role-setting map and the grant policy.
+Grants are independent:
+
+| capability | role setting | full member | `known_in` when role unset |
+|---|---|---|---|
+| `manage_places` | `manage_places_role` | yes | yes |
+| `manage_projects` | `manage_projects_role` | yes | yes |
+| `manage_users` | `manage_users_role` | no | no |
+
+- Port owner/mod (Discord: bot owner, guild owner, Red `admin_role` holder) is checked by the
+  port before `check_capability()` and always grants.
+- **Full membership** (`is_member()`) grants places/projects, never user management.
+- A **configured** role grants to holders independently of membership and suppresses the
+  known-in default. A configured role that no longer resolves (e.g. a deleted Discord role)
+  **denies** instead of falling back to `known_in` (a latent widening fixed 2026-12-26).
+- Leaving `manage_places_role` / `manage_projects_role` **unset** is how a server configures
+  "trust users known in this server" - deliberate, not legacy; the `inat set` help says so.
+  User management has no known-in default.
+- Role authority is port policy: Discord resolves a role id against the live member
+  (`guild.get_role(id) in member.roles`); non-Discord ports use `membership_role_holder()`,
+  where the role value is a membership role token on `scope_memberships` (e.g.
+  `MembershipRole.MANAGER`). `membership_known_in()` is the matching `known_in` predicate.
+- Discord admin/mod-gated commands (`manage_roles`, `manage_messages`) stay port-level policy;
+  there is no cross-port model for them yet.
+- The bot keeps reading settings through `WorkspaceConfig` and passes
+  `has_valid_user_config(..., anywhere=False)` as the `known_in` callback. Non-capability role
+  settings (`active_role`, `inactive_role`, `beta_role`, event `role`/`teams`, membership
+  `member`) grant no write permission.
+- Tests: `dronefly-core/tests/permissions_test.py` and `dronefly/inatcog/tests/test_checks.py`.
+  The 2026-12-26 `config-layer.toml` `permissions.denied` failure was a checklist defect: Apis's
+  test guild had `manage_places_role` set to the Member role (an independent grant), and the
+  step never cleared it or stated whether its account was `known_in`.
 
 ## DB placement & multi-bot topology (2026-12-23)
 

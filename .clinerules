@@ -296,6 +296,11 @@
 - Development happens on a **dev series** `X.Y.Z.devN`: a new series starts at `.dev1`, and a
   component republished within the series increments only its own `N`. Starting a series bumps the
   shared base: MINOR while pre-1.0 (breaking changes are expected), PATCH for fixes only.
+- A `devN` that has **never been published** (it exists only on the dev branches, all components
+  still at `.dev1`) is not bumped for in-series changes: keep the same `.devN`, and bump only when
+  a version is actually published. There is no API stability promise between dev commits; the only
+  consumers of `dronefly-core` / `dronefly-discord` are our own repos, so update callers in the
+  same change (0.7.0.dev1 stayed at `.dev1` when `dronefly.core.permissions` was added, 2026-12-26).
 - Pins are exact and follow the set: `dronefly` -> `dronefly-discord==X.Y.Z.devN` and
   `dronefly-miner>=X.Y.Z.devN`; `dronefly-discord` and `dronefly-cli` -> `dronefly-core==X.Y.Z.devN`.
 - `inatcog/info.json` `requirements` must mirror the bot's pyproject pins: Red installs cog

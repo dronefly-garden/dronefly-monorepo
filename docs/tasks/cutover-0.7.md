@@ -158,6 +158,17 @@ Apis before the log-reading and `,restart` rewrite of its steps; judged not wort
 because nothing it checks changed, and the next run will show if that call was wrong).
 Next: `intents.toml`, then `config-layer.toml` with B.
 
+Update 2026-12-26: `config-layer.toml` is **done**: walked on Apis, **26 passed, 0 failed** (report
+`config-layer-20261226T151958Z.md`). The first run that morning had stopped at `permissions.denied`;
+that failure was a **checklist defect**, not a permission bug: the test guild had
+`manage_places_role` set to the Member role (an independent grant), and the step never cleared it
+or stated whether its account was `known_in`. Section 4 now clears the role settings and covers the
+known-in default, full-member, role-grant and user-management cases; the capability policy is in
+`dronefly/core/permissions.py` with tests in `dronefly-core` and `dronefly`. Apis and CuckooBee
+were refreshed (old `workspace.db*` removed, re-imported from their `settings.json`) before the
+passing run. Step 21 (`events.role-membership`) was revised to test the event role and membership
+report with a manual role assignment, since the role menu is an external button/select cog.
+
 Checklist order, and what each proves:
 
 1. `smoke.toml` (Apis) - loads, DB path, fork banner (`3.5.26 (Dronefly fork)`), alias round-trip.
@@ -166,7 +177,7 @@ Checklist order, and what each proves:
    appear) then Apis (enabled: no notices, features work). Needs the new `info.json` and help loaded.
 3. `config-layer.toml` (Apis, option B) - the import, parity against the pre-import snapshot, the
    `red_import_done` cookie across a restart, permissions at the config boundary, postflight
-   (`schema_meta` = 5, counts).
+   (`schema_meta` = 5, counts). **Done** (26 passed, 0 failed, 2026-12-26).
 
 Treat every failure as a bug or a missing automated test before §7 - that is the rule in
 `dronefly-bots/checklists/README.md`, and this is the last cheap moment to obey it.
@@ -283,7 +294,9 @@ old refs + restart. Write that sentence into the release note so nobody improvis
 - `hosts.md`: post-cutover state (prod refs = tag, DBs present, backup checkpoint live).
 - `core-writable-workspace.md`: phase status, and carry forward or close the "Follow-ups (next)".
 - Release note for users: intents disclosure in `,mydata`/help, the fork banner, per-instance DB
-  (nothing they must do), rollback caveat.
+  (nothing they must do), rollback caveat. Also mention alias-write permissions: leaving
+  `manage_places_role` / `manage_projects_role` unset still trusts users known in the server, but
+  a configured role that no longer exists now denies instead of silently widening to those users.
 - Housekeeping: delete `~/bin/backup_redbot.old` and `~/bin/dronefly-miner-old.sh`; delete
   `~/bin/backup_redbot.pre-symlink` after one clean night; schedule `bin/check_standby` weekly.
 

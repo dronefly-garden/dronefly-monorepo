@@ -48,9 +48,12 @@ Canonical TOML layout for `dronefly-core` workspace state, shared by
    self-set flag never confers it), and `observed_by_ids` on the
    member-event iNat project. `ever` with `inat_project_id == 0` is a
    pseudo-project that contributes stats and the badge emoji but no iNat
-   authority, so it cannot by itself make someone a member. Full members
-   may write shared place/project aliases; user-management stays
-   role-gated.
+   authority, so it cannot by itself make someone a member. Alias writes
+   have independent grants (see `dronefly/core/permissions.py`): full
+   members; holders of the role named by `manage_places_role` /
+   `manage_projects_role`; and, only while that role setting is unset,
+   users known in this workspace. User management is role-gated with no
+   known-in default.
    Ports inject the two external authorities: Discord's `guild.get_member`
    and iNat's observed-by set. The bot fetches the member-event project on
    demand through `INatAPI`
@@ -169,6 +172,15 @@ so the import is lossless even for keys added later.
 - Role ids and message ids stored this way are Discord-owned identifiers:
   they are hints that must be checked against Discord at use time, not
   assertions about live Discord state.
+- `manage_places_role`, `manage_projects_role`, `manage_users_role`,
+  `active_role`, `inactive_role` and `beta_role` import verbatim as workspace
+  settings. The three `manage_*` settings are capability grants
+  (`dronefly.core.permissions`): in the bot the value is a Discord role id, and
+  a configured id that no longer resolves denies; leaving
+  `manage_places_role`/`manage_projects_role` unset grants places/projects to
+  `known_in` users by design, while unset `manage_users_role` grants only the
+  port's owner/mod permissions. In a non-Discord port the value is a
+  membership role token resolved through `scope_memberships`.
 
 ### INatCog runtime adapter (schema v5)
 

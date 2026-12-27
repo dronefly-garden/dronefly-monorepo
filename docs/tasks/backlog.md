@@ -184,6 +184,25 @@ that are not obvious, at most one example); where task-oriented, "how do I..." m
 lives for the users who do want it; and whether the app-command parameter descriptions are
 audited for the same "just enough" standard as the docstrings.
 
+### Non-Discord permission enforcement and the known-in default switch
+
+**Recorded 2026-12-26.** `dronefly/core/permissions.py` maps the three `manage_*` capabilities
+to their role settings and grant policy, and provides `membership_role_holder()` /
+`membership_known_in()` for ports without Discord. Nothing calls the resolvers yet:
+`dronefly-cli` has no place/project alias-write commands, and Bombus is still on the
+pre-workspace API.
+
+**When the CLI gains writable aliases:** wire `check_capability()` with the membership resolvers,
+and decide how a manager role is granted in a non-Discord workspace (today the only shape is a
+`scope_memberships` row with `role = "manager"`; there is no command to grant or revoke membership
+roles). Discord admin/mod-gated commands stay port-level; there is no plan for a cross-port model
+of those yet.
+
+**Optional: an explicit "trust known_in" setting.** The switch is currently implicit - leaving
+`manage_places_role` / `manage_projects_role` unset is how a server trusts users known in the
+server. It is deliberate and documented in the `inat set` help; reconsider only if the implicit
+form proves confusing in a checklist or support context.
+
 ## Done
 
 ### Backup path bug: misfiled tarballs and a three-day-stale mirror
