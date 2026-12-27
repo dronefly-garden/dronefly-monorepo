@@ -233,8 +233,11 @@
   3.11) caps docutils at `<0.23` while the advisories are fixed in 0.23.1, and Sphinx 9.2
   needs 3.13; the HTML build passes on the override. Dependabot alerts and automated security
   fixes are enabled on **all eight repos**, including the `Red-DiscordBot` fork - its default
-  branch is now `dronefly/3.5` (not upstream's `V3/develop`) so alerts scan what we ship. No
-  repo has a `dependabot.yml`: alerts and security fixes only, no version-update PRs.
+  branch is now `dronefly/3.5` (not upstream's `V3/develop`) so alerts scan what we ship. The
+  fork's 8 alerts on Red's optional `extra-doc` / `extra-style` requirements (docutils 0.22.4,
+  black `<24`; upstream-generated files, not installed at runtime) are dismissed as `not_used`
+  - revisit when upstream bumps them. No repo has a `dependabot.yml`: alerts and security
+  fixes only, no version-update PRs.
 - Both checks run in `dronefly-monorepo/.github/workflows/deps.yml` and belong in a release pass.
 - Downloader installs (`[p]cog install`) are **not** supported this series: the suite ships
   unreleased `0.7.0.devN` pins resolved from sibling checkouts. Run from a monorepo checkout.
