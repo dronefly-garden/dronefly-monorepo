@@ -32,6 +32,10 @@ inert, because the lib dir is `sys.path.append`-ed - and it is the requirement t
 creates the conflict; `min_bot_version` already states the floor), and whether the exact
 `==0.7.0.devN` pins between our packages become ranges once third parties install them.
 
+Un-parking also means **reverting the Red-Index entry**: a PR to
+`Cog-Creators/Red-Index` taking the `@legacy-0.6` suffix off `repositories.yaml` line 39, so
+the Index offers the default branch again (done 2026-12-27 as #204 in the other direction).
+
 ### Backup cogs: what already shipped, and what a fork patch would still add
 
 **Recorded 2026-12-23.** Verified against upstream GitHub and against our fork.
@@ -424,14 +428,18 @@ against `../pyinaturalist`).
 - `.github/workflows/legacy-install.yml` (dronefly) resolves that branch's requirements
   the way the Downloader does, weekly, so the docs' claim stays true if PyPI moves.
 - Red-Index entry: PR [Cog-Creators/Red-Index#204](https://github.com/Cog-Creators/Red-Index/pull/204)
-  (opened 2026-12-27, on `synrg/Red-Index` branch `dronefly-garden-legacy-0.6`) changes the
-  one `dronefly` line in `repositories.yaml` from `https://github.com/synrg/dronefly` to
+  opened 2026-12-27 on `synrg/Red-Index` branch `dronefly-garden-legacy-0.6`, **merged the
+  same day by Jackenmen** (merge commit `3f99615`). It changes the one `dronefly` line in
+  `repositories.yaml` from `https://github.com/synrg/dronefly` to
   `https://github.com/dronefly-garden/dronefly@legacy-0.6` - the stale pre-org-move URL
   and the branch pin in one edit, as Jack (Red) directed. `@branch` is the form
   `repositories-example.yaml` documents and `parser.py` implements (`get_name` strips it,
   the clone uses `--branch`), so the index name stays `dronefly` and `rx_branch` becomes
-  `legacy-0.6`. Side effect to remember: the entry's `ebirdcog` is then the 0.6 one (also
-  installable, but not the 0.7 rewrite). Drop the `@` when 0.7 installs from main.
+  `legacy-0.6`. The regenerated `index/1-min.json` already carries it: key
+  `https://github.com/dronefly-garden/dronefly@legacy-0.6`, `rx_category: approved`,
+  `rx_branch: legacy-0.6`, cogs `ebirdcog` + `inatcog` with the 0.6 requirement list.
+  Side effect: the entry's `ebirdcog` is the 0.6 one (also installable, but not the 0.7
+  rewrite). Drop the `@` when 0.7 installs from main.
 
 ### Standby host aligned with the monorepo layout (0.7 cutover)
 

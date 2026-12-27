@@ -36,6 +36,12 @@ What you might notice:
   Before this release such a stale setting silently fell back to trusting every user known
   in the server, which was not what anyone intended. Set the role to `none` (`,inat set
   manage_places_role none`) if you want the known-users default back.
+- **Self-hosted installs: our Cog Index entry now gives you the 0.6 cog, not 0.7.** The
+  0.7 cog cannot be installed with Red's Downloader yet - it needs library versions that
+  are not published, and its `filelock` requirement is 4.x, where the security fixes are,
+  while Red 3.5.25 and later pin 3.16.1. So our entry in Red's Cog Index points at the 0.6
+  code for now: anything you install or update from the Index is that older, unsupported
+  code, not what the bots here run. 0.7 goes back on the Index with Red 3.6.
 
 If something looks wrong: `,inat show` for your server, or ask in the support server.
 
@@ -47,9 +53,13 @@ If something looks wrong: `,inat show` for your server, or ask in the support se
   backup tarball, checking out the old refs and restarting - nothing in the new database is
   needed to go back.
 - Deployed as a monorepo checkout, not from PyPI: `0.7.0.dev1` is not published, so
-  `[p]cog install` still cannot resolve the pinned `dronefly-*` versions. Tell anyone who
-  asks to use the bot we run, not their own install - or, since the 2026-12-27 follow-up,
-  point them at the `legacy-0.6` branch instructions in the repo's `INSTALL.md`
-  (`backlog.md` Done).
+  `[p]cog install` cannot resolve the pinned `dronefly-*` versions. Since 2026-12-27 Red's
+  Cog Index entry for us (`Cog-Creators/Red-Index#204`, merged by Jackenmen) points at the
+  frozen `legacy-0.6` branch, so the Index's add-repo command carries that branch and the
+  install works - on 0.6 code, which we do not run and do not support. Tell anyone who asks
+  to use the bot we run, or point them at the `legacy-0.6` instructions in the repo's
+  `INSTALL.md` (`backlog.md` Done). Installing from the default branch still fails, and
+  0.7 returns to the Index (drop the `@legacy-0.6`) when it installs again: planned for
+  Red 3.6, `backlog.md` Parked.
 - Keep the rollback sentence in the post's draft if the post is edited later ("nobody
   improvises at 2am" - `cutover-0.7.md` §7).
