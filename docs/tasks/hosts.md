@@ -155,6 +155,18 @@ that way: do not copy scripts into `~/bin` by hand again.
 Run as `redbot` on `atutuwej`, from the same refs the primary is on. This is the
 "align it once" pass; the section after it is how to keep it aligned.
 
+Steps 1-2 are automated by `setup.sh sync` (in the `dronefly` checkout, 2026-12-27). On
+the standby, from a clone of `dronefly`:
+
+```
+./setup.sh sync --from redbot@bgpc --python 3.11.10
+```
+
+It reads each checkout's branch and HEAD on the primary over ssh, clones or resets the
+local checkout to match (so a commit that exists only on the primary has to be pushed
+first), then runs `uv sync --locked`. It touches no units, `red.env`, instance data or the
+miner database, so steps 3-6 stay manual.
+
 1. **Clone the monorepo and its siblings** into `/home/redbot`, on the *same branches
    and commits* as the primary (`git clone` then `git checkout <sha>`), plus
    `dronefly-bots`. At minimum: `dronefly-monorepo`, `dronefly`, `dronefly-core`,
@@ -204,10 +216,9 @@ Run as `redbot` on `atutuwej`, from the same refs the primary is on. This is the
   free space. It exits non-zero, so it can gate a release or run from cron.
   Run it weekly, after any deployment that changes refs, and as pre-flight in the
   release pass.
-- **Nightly code refresh on the standby** (not yet automated): `git fetch` +
-  `git checkout <primary sha>` per repo, then `uv sync --locked`. Safe precisely
-  because the standby runs nothing. Without it, "ready" decays the moment production
-  is redeployed.
+- **Nightly code refresh on the standby**: `./setup.sh sync --from redbot@bgpc` (above),
+  safe precisely because the standby runs nothing. Putting it in cron there is still to do
+  - `backlog.md` Parked. Without it, "ready" decays the moment production is redeployed.
 - **The failover runbook** is `dronefly-bots/checklists/failover.toml`, walked with
   `bin/run_checklist`. Its pre-flight runs `check_standby`, so the runbook starts by
   proving the target is worth failing over to.

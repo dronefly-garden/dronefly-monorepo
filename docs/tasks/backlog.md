@@ -115,8 +115,10 @@ automation is not.** The standby is aligned at the 0.7 set and `check_standby` p
 checks (`hosts.md`), but it is still refreshed by hand, so "ready" decays the moment production
 is redeployed.
 
-**What remains.** (1) A nightly `git fetch` + `git checkout <primary sha>` + `uv sync --locked`
-on the standby (safe - it runs nothing). (2) `bin/check_standby` on a schedule, weekly and in
+**What remains.** (1) The nightly refresh on the standby: the tool now exists - `dronefly`'s
+`setup.sh sync --from redbot@bgpc` (2026-12-27, see Done) replaces the hand-run `git fetch` +
+`git checkout <primary sha>` + `uv sync --locked`; what is left is putting it in cron on the
+standby (safe - it runs nothing). (2) `bin/check_standby` on a schedule, weekly and in
 the release pass, so a gap is reported before it is needed; the checker exits non-zero, so it
 can gate a release. (3) The failover drill (`checklists/failover.toml`): stop one bot on the
 primary, start it on the standby, check a command, then reverse - a standby that has never run
@@ -414,6 +416,40 @@ words: UNQUOTED_WORD (WS UNQUOTED_WORD)*
 ```
 
 ## Done
+
+### `dronefly/setup.sh`: init/update/status/sync instead of a one-shot generator
+
+**Done 2026-12-27.** The old script only built a monorepo from nothing, and its generated
+root had gone stale (its `pyproject.toml` still pointed `pyinaturalist` at `main`, had a
+`starlette` override and no Red-fork source) - so running it in a real workspace would have
+written over tracked files. It is now a small subcommand script that treats the
+`dronefly-monorepo` checkout as the authority and clones it instead of generating it:
+
+- `init` (default) - clone `synrg/dronefly-monorepo` and whichever siblings are missing
+  (`dronefly-{core,discord,cli,miner,doc,bots}`, `Red-DiscordBot` from the fork branch
+  `dronefly/3.5`), then `uv sync --locked`, `pre-commit install` and per-checkout VS Code
+  settings (only where none exist, and never a file git tracks - `dronefly-miner` tracks
+  its own). `--monorepo DIR` adopts an existing monorepo (the developer's) as is;
+  `--no-hooks`, `--no-vscode`, `--dry-run` for the rest.
+- `update` - fast-forward every checkout in the workspace (`@{upstream}`, else
+  `origin/<branch>`), skipping dirty, detached or upstream-less ones, then re-sync the
+  venv; exits 1 if a repo is missing or will not fast-forward.
+- `status` - read-only: per-checkout branch/HEAD/dirty, plus venv Python and the
+  `Red-DiscordBot`/`aiohttp`/`filelock`/`discord.py`/`dronefly-*` versions - the same six
+  packages `bin/check_standby` compares.
+- `sync --from USER@HOST [--from-dir /home/redbot]` - read each checkout's branch and HEAD
+  on that host over ssh, clone or reset the local one to the same commit, then
+  `uv sync --locked`. This is `hosts.md`'s "Making the standby ready" steps 1-2, so
+  "nightly refresh on the standby" (Parked) now has its tool; it refuses a commit that
+  exists only on the source host (the standby can only mirror what is pushed) and leaves
+  units, `red.env`, instance data and the miner DB alone.
+
+Five tests in `inatcog/tests/test_setup_sh.py`: help text, unknown option, `sync` without
+`--from`, adopting an existing monorepo without rewriting anything (with a stub `uv`), and
+refusing a non-monorepo directory. `CONTRIBUTING.md` has a "Getting set up" section and
+README links to it; `hosts.md` points the standby steps at `setup.sh sync`. Not done: the
+cron entry on the standby, and `--from` has no default (the ssh target is not the same
+from every host).
 
 ### `inatcog` Downloader install: stated as unavailable, `legacy-0.6` branch to use
 
