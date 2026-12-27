@@ -1,7 +1,10 @@
 # Hosts: primary, standby, and what a failover actually takes
 
 Status: verified 2026-12-23 against both hosts with `dronefly-bots/bin/check_standby`
-(which reproduces every claim here, read-only, in about a minute).
+(which reproduces every claim here, read-only, in about a minute). The primary's refs and
+the standby's failures were re-verified 2026-12-27, the day the repos merged to `main` and
+took the `v0.7.0.dev1` tag: production had not moved, and `check_standby` still reports 11
+passed, 28 failed. See *After the 0.7 merge* below.
 
 The bots are pull-based (Discord gateway), so there is no DNS or load balancer to
 flip: a failover means restoring data and starting services somewhere else. The
@@ -38,6 +41,18 @@ Primary checkouts and what they are actually on (2026-12-23):
 Note the mix: production is *not* on the fork yet (the venv resolves Red from PyPI
 3.5.26 while the checkout sits on a 2024 branch), and `dronefly-core` is on a feature
 branch. The standby has to mirror what production runs, not an idealised branch.
+
+## After the 0.7 merge (2026-12-27)
+
+The repos are on `main` at `v0.7.0.dev1` (SHAs in `cutover-0.7.md`), but **production is
+still on the 2026-12-23 refs above** - re-verified read-only the same day - and the standby
+has not been touched. So the table above is still the truth about production, and the
+standby gap below is unchanged until `cutover-0.7.md` §6 and §7 are done.
+
+The order matters and is forced: `cogs.toml` on Apis first (the cutover is also a Red fork
+rebase plus an aiohttp/Python bump), then §6 aligns this standby at the tag, then §7 moves
+production. Doing §6 at the tag *before* §7 is the point: from 0.7 the tarballs carry a
+schema-5 workspace DB, and a standby on 0.5.x code cannot restore one.
 
 ## What a failover would take today
 

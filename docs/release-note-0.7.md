@@ -1,0 +1,52 @@
+# Release note: Dronefly 0.7 (draft)
+
+**Status: draft, to post after `cutover-0.7.md` §7.** Not yet deployed: the code is on
+`main` at `v0.7.0.dev1` (2026-12-27) and production is still on 0.6.
+
+Audience: the people in the Dronefly (and SeedWasp) support servers. Nothing here asks
+them to do anything.
+
+---
+
+**Dronefly 0.7 is live.** Server configuration now lives in a proper database per bot
+instead of Red's JSON config, which is what unblocks the next round of work. Nothing in
+your servers needs changing: settings, aliases, events and user records carry over
+automatically the first time the bot starts on the new version, and they keep working as
+before.
+
+What you might notice:
+
+- **A new "workspace database failed to initialize" error.** If the bot ever cannot open
+  or import its database, commands answer "Dronefly's workspace database failed to
+  initialize, so commands are unavailable. See the bot log for details." instead of
+  quietly serving an empty configuration. If you see it, tell us - it means something went
+  wrong on our side.
+- **Intent disclosure in `,mydata` and `,help`.** `,mydata 3rdparty` now names the two
+  optional Discord intents Dronefly requests - **Guild Members** (to show which recorded
+  users are still in a server) and **Message Content** (for the automatic observation and
+  taxon links in messages). Where an intent is off, the affected features say so in their
+  setting/status output and in their help instead of failing.
+- **The fork banner.** `,info` and `,debuginfo` report `3.5.26 (Dronefly fork)` and list
+  the three places we are ahead of upstream Red (aiohttp, filelock, Python 3.11-3.14).
+- **Place and project alias permissions are unchanged in practice, with one edge fixed.**
+  Leaving `manage_places_role` / `manage_projects_role` unset still trusts users who were
+  added by a user manager in that server (and full members of the server). But if you set
+  one of those roles to a Discord role that has since been deleted, writes are now denied.
+  Before this release such a stale setting silently fell back to trusting every user known
+  in the server, which was not what anyone intended. Set the role to `none` (`,inat set
+  manage_places_role none`) if you want the known-users default back.
+
+If something looks wrong: `,inat show` for your server, or ask in the support server.
+
+---
+
+## Internal notes (not for the post)
+
+- Rollback: **0.7 never writes Red `Config`**, so reverting is restoring the pre-cutover
+  backup tarball, checking out the old refs and restarting - nothing in the new database is
+  needed to go back.
+- Deployed as a monorepo checkout, not from PyPI: `0.7.0.dev1` is not published, so
+  `[p]cog install` still cannot resolve the pinned `dronefly-*` versions. Tell anyone who
+  asks to use the bot we run, not their own install.
+- Keep the rollback sentence in the post's draft if the post is edited later ("nobody
+  improvises at 2am" - `cutover-0.7.md` §7).

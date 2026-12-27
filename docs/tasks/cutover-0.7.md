@@ -1,9 +1,79 @@
 # Cutover plan: 0.7 (workspace DB) onto the production bots
 
-Status: **planned, nothing merged or deployed yet.** Written 2026-12-23 to survive an
-interruption; every claim below was verified that day. Related:
-`core-writable-workspace.md` (what the release is), `hosts.md` (primary/standby state),
-`backlog.md` (what is deliberately out of scope).
+Status: **§3-§5 done 2026-12-27: the matched set is merged to `main` and tagged
+`v0.7.0.dev1`, CI green. Production is untouched and the standby is not aligned yet (§6,
+§7).** Written 2026-12-23 to survive an interruption; every claim below was verified that
+day. Related: `core-writable-workspace.md` (what the release is), `hosts.md`
+(primary/standby state), `backlog.md` (what is deliberately out of scope).
+
+## Update 2026-12-27: merged and tagged (§3-§5 landed)
+
+Read this first. The review, the merge to `main` and the tags happened on 2026-12-27; the
+sections below still describe the plan and the state on 12-23/12-25.
+
+| repo | `main` = `v0.7.0.dev1` | CI |
+|---|---|---|
+| dronefly-core | `9452449` | green (3.11-3.14) |
+| dronefly-discord | `929a9c2` | green |
+| dronefly-cli | `db9324c` | green |
+| dronefly-miner | `c830976` | green |
+| dronefly | `c40bda5` | green (3.11-3.14) |
+| dronefly-monorepo | `b421efd` | green (dependency health) |
+
+Also pinned for the record: `dronefly-bots` `023346a` (stays on `main`), `dronefly-doc`
+`df4a477` (already on `main`; its lock stays frozen, out of scope), Red fork `dronefly/3.5`
+`ed393aea`. The four `feature/core-writable-workspace` branches now point at the same
+commits as `main` and can be deleted.
+
+**Verified at the merge:** suites core 189, discord 50, cli 15, miner 1, bot 110;
+`uv lock --check` clean in all seven; `dep_health divergence --fail` passes and `audit`
+reports 0 advisories; every `main` build green in CI afterwards.
+
+**Three fixes made while merging** (all on the feature branches, so they are inside the tag):
+
+1. **`inatcog/info.json` now mirrors the bot's pyproject**, closing the drift the 12-25 note
+   left open: `filelock>=3.13.3` -> `>=4.3.2,<5` and `Red-DiscordBot>=3.5.26,<3.6` -> `<4`.
+   `scripts/update_dev_deps.py` writes the requirement list from
+   `BASE_DEPS["dronefly"]` (minus `ebird-api`, which is ebirdcog's own
+   `ebirdcog/info.json`), so the next version bump cannot pull them apart again, and
+   `inatcog/tests/test_info_json.py` fails if a requirement here is not one the pyproject
+   declares. The file is now written by that generator, hence the whitespace churn.
+2. **monorepo `pyproject.toml`:** `pyinaturalist` pinned to `0336b09` - the commit the lock
+   had already resolved - instead of `rev = "main"`, so `uv lock` cannot move it under a
+   release. The `pyinaturalist-convert` source entry was inert (only the root project's own
+   dependencies consult `[tool.uv.sources]`, and the convert arrives through
+   `dronefly-miner`'s `>=0.10.0.dev0`), so it was dropped and the PyPI resolution written
+   down. The lock diff is that rev string and nothing else.
+3. **`dronefly-cli` CI was red on `main`:** the workflow checked the repo out on its own and
+   `uv sync --locked` could not resolve the `../dronefly-core` path source
+   (`Distribution not found`). It now checks core out as a sibling, as `dronefly-discord`
+   does. This was a pre-existing workflow gap, not a 0.7 change - `cli` had never been run
+   on `main` with the path source and its 0.7.0.dev1 pin.
+
+**Decisions taken** (item 4 of the list below, as recommended): monorepo-deployed for this
+cutover (nothing published to PyPI; `0.7.0.dev1` 404s, and Downloader installs are
+unsupported this series); the version stays `0.7.0.dev1` with tags matching; `pyinaturalist`
+pinned as above; §2 run as both options A and B on Apis. Old unmerged branches
+`PR-improve-command-classes` (core `7fa8581`, cli `bfe5b1e`) and `lark-parser` (core
+`8263f55`) are superseded and decided to drop - the SHAs are here so deleting them is
+recoverable.
+
+**Still ahead, in this order:**
+
+1. **`cogs.toml` has not been run.** It is the one checklist that covers this change for
+   production (the cutover is also a Red fork rebase plus an aiohttp/Python bump), it needs
+   Apis brought to Dronefly's cogs and commits, and it is interactive plus a day of soak.
+   Do it before §7.
+2. **§6 standby.** `check_standby --quiet` on 2026-12-27: **11 passed, 28 failed** (no
+   repos, no venv, unit disabled and pointing at the `red-3.5` pyenv, 3.11 interpreter
+   missing). Needs sudo on `atutuwej.wrweo.ca` as `synrg`: writing `/home/redbot`, installing
+   `/etc/systemd/system/red@.service` and `red.env` is root work and `/home/redbot` is
+   `redbot`-owned.
+3. **§7 production.** `systemctl restart red@<Instance>` and the `/home/redbot` checkouts are
+   `redbot`/root work on `bgpc`; from `synrg` there is no passwordless sudo. Production was
+   still on the 2026-12-23 refs on 2026-12-27 (re-verified read-only): monorepo `main`
+   `c313490`, bot `red-3.5.26` `fb07d0f`, core on the feature branch `fd9cbe5`, discord
+   `caa8b62`, cli `75b9dd9`, miner `023f763`, Red `3.5.8-fixes` `8e118733`.
 
 ## Update 2026-12-25: state at hand-off (read this before the plan below)
 
@@ -59,15 +129,20 @@ irreversible. All of this is in `.clinerules`.
 
 **Left on purpose, for the next task:**
 
-- §3 review and §4 merge to `main`, §5 tag, §6 standby, §7 cutover.
+- §3 review and §4 merge to `main`, §5 tag - **done 2026-12-27** (see the update above). §6
+  standby and §7 cutover remain.
 - Manual checklists on the rebuilt fork (Apis first). `cogs.toml` needs Apis brought up to
   Dronefly's cogs at Dronefly's commits (its first pre-flight step); the commands in it are from
-  Red's source, untried.
+  Red's source, untried. - **still open: smoke, intents and config-layer are done, `cogs.toml`
+  is not.**
 - `dronefly/inatcog/info.json` has drifted from the bot's pyproject, which `.clinerules` says it
   must mirror: `filelock>=3.13.3` against `>=4.3.2,<5`, and Red capped `<3.6` against `<4`.
   Downloader installs are unsupported this series, so nothing is broken, but decide which is right.
+  - **done 2026-12-27**: mirrored, generated from `BASE_DEPS`, and guarded by a test (above).
 - The participants guide (`dronefly-doc`) still documents Phen's `,embed global list` /
   `,embed show`; production runs AAA3A's embedutils (`,embed list True` / `,embed post True`).
+  - **checked 2026-12-27: no such text is left in `dronefly-doc`** - the guide was already
+    updated, so this item is closed.
 - Old, unmerged branches, not in any 0.7 plan: `PR-improve-command-classes` (core, cli) and
   `lark-parser` (core). Decide at §3 whether to drop them.
 
@@ -302,17 +377,26 @@ old refs + restart. Write that sentence into the release note so nobody improvis
 
 ## Decisions needed (mine, if you don't overrule)
 
+Decided 2026-12-27, as recommended; recorded in the update at the top.
+
 1. **Publish to PyPI or stay monorepo-deployed?** Recommend monorepo-only for this cutover:
    `0.7.0.dev1` 404s on all four packages, and `inatcog/info.json` pins it, so `[p]cog install` by
    third parties cannot resolve. That is consistent with "downloader installs unsupported this
    series" - but record it, don't leave it implicit.
+   - **Decided: monorepo-deployed.** Nothing is published; `[p]cog install` stays unsupported
+     this series. Bump to `0.7.0` and publish when the bots are on 0.7 and stable.
 2. **Version name**: deploy `0.7.0.dev1` (recommended; bump to `0.7.0` when we publish) or promote
    to `0.7.0` now. Either way the tag in §5 matches the pyprojects.
+   - **Decided: `0.7.0.dev1`**, and the tag is `v0.7.0.dev1` (§5).
 3. **`pyinaturalist` / `pyinaturalist-convert` are `rev = "main"` git sources** in the monorepo
    pyproject. `--locked` deploys pin them, but the next `uv lock` moves them. Recommend pinning the
    commits in the same round as the cutover.
+   - **Decided and done**: `pyinaturalist` pinned to `0336b09`; the `pyinaturalist-convert` entry
+     was inert and was removed (it resolves from PyPI).
 4. **Where Apis/CuckooBee run for §2** (dev workspace + `~synrg` data is the recommendation), and
    whether §2 uses option A or B (B is worth the extra twenty minutes).
+   - **Decided and done**: both - A on Apis and CuckooBee, then B (a restored production
+     tarball) on Apis for `config-layer.toml`, all as `synrg` under `~synrg`; see §2.
 
 ## Explicitly not in scope
 

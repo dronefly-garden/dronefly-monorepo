@@ -205,6 +205,35 @@ form proves confusing in a checklist or support context.
 
 ## Done
 
+### `inatcog/info.json` requirements mirrored from the bot pyproject
+
+**Done 2026-12-27**, in the 0.7 merge. Red installs a cog's requirements from
+`info.json`, so a pin updated only in the bot's `pyproject.toml` never reaches users; the
+file had drifted to `filelock>=3.13.3` against `>=4.3.2,<5` and `Red-DiscordBot<3.6`
+against `<4`. `scripts/update_dev_deps.py` now generates the list from
+`BASE_DEPS["dronefly"]` (minus `ebird-api`, which is ebirdcog's own
+`ebirdcog/info.json`), and `inatcog/tests/test_info_json.py` fails if a requirement is not
+one the pyproject declares. Downloader installs remain unsupported this series (nothing is
+published to PyPI), so this was about keeping the rule true rather than fixing a user bug.
+
+### `dronefly-cli` CI could not resolve its `dronefly-core` path source
+
+**Done 2026-12-27.** The workflow checked the repo out on its own, so the first time `main`
+carried the `dronefly-core==0.7.0.dev1` pin and the `../dronefly-core` path source CI went
+red on every Python in the matrix (`Distribution not found`). It now checks
+`dronefly-garden/dronefly-core` out as a sibling, as `dronefly-discord` does. The sibling
+checkout rule was already in `.clinerules`; the cli workflow had simply never been updated
+to follow it.
+
+### `dronefly-doc`: frozen lock and the 3.11-only Python range
+
+**Recorded 2026-12-27, not done.** `dronefly-doc` pins the bot from `git@main` with a frozen
+`uv.lock`, so its 0.7.0.dev1 version number does not bring the widened Python range
+(`>=3.11,<3.13` against the set's `>=3.11.5,<3.15`) or the refreshed dependency pins. It was
+deliberately out of scope for the cutover (see `cutover-0.7.md`): refreshing the lock on
+`main` after the 0.7 merge is the cheap moment to also widen its `requires-python`, and until
+then the docs build keeps using the pinned older bot.
+
 ### Backup path bug: misfiled tarballs and a three-day-stale mirror
 
 **Done 2026-12-23.** `bin/backup_redbot` passed a *relative* destination to `redbot-setup`,

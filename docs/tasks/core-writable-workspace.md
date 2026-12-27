@@ -1,7 +1,12 @@
 # Task: Core writable workspace/config contract + Red Config migration + Bombus onboarding (Phase C)
 
-Status: **Steps 1 and 3 landed 2026-12-22; Step 2 landed for the bot (CLI writable commands
-still pending); Step 4 (Bombus) and the follow-ups below remain.** Updated 2026-12-22.
+Status: **Steps 1-3 landed and merged to `main` as `v0.7.0.dev1` (2026-12-27); Step 4
+(Bombus) and the follow-ups below remain.** Updated 2026-12-27.
+
+Merged 2026-12-27 with the rest of the matched set (`cutover-0.7.md` §4-§5, SHAs there);
+production is still on 0.6 until §6 (standby) and §7 (cutover) are walked, and the
+`cogs.toml` checklist is still to run. Permissions landed on 12-26
+(`dronefly/core/permissions.py`, see *Permissions & roles* below).
 
 Related completed work:
 - Phase 1/2 (user badge parity, shared `parse_user_reference`) — committed.
@@ -268,17 +273,22 @@ prejudice that move: `WorkspaceController` is the seam a client would slot into.
 
 - **Step 4 / Bombus** onboarding against `LayeredWorkspace` (`Context(workspace=...)`), dropping
   `Config`, `file:///` URLs, the `sys.path` hack and `setuptools`.
-- **CLI writable commands:** `dronefly-cli` `user add` still tells the user to edit `config.toml`
-  and restart; wire it to `dronefly.core.commands.base.run_user_add` (Core already persists via the
-  store).
+- **CLI writable commands (narrowed 2026-12-27):** the CLI now dispatches `user add` to
+  `dronefly.core.commands.cli.CLICommands.user_add` and nothing prints config.toml
+  instructions any more, but only `user add me <user-id>` exists - there is no
+  `user remove` or `user set` on the command line. Wire the rest of the user surface
+  (and, when aliases are writable from the CLI, `check_capability()` with the membership
+  resolvers - see the `backlog.md` item on non-Discord permission enforcement).
 - **Badge cache TTL:** the bot uses `INatAPI`'s per-id project cache; approvals appear after any
   project command refreshes it. Add a TTL if instant approval feedback is needed.
 - **Satellites / extra workspaces:** decide whether a satellite workspace should inherit the hub's
   `member_event` (today badges are strictly per workspace and only one workspace has one).
 - **Optional participant indicator:** a badge meaning "in the member-event iNat project" without the
   Discord/`known_in` gates, kept separate from `is_member` (which grants write permissions).
-- **Tooling:** repair the local `pre-commit` wrapper shebang and delete the stale `dronefly/.venv` /
-  untracked dev DBs so agents stop tripping over them.
+- **Tooling (narrowed 2026-12-27):** the `pre-commit` wrapper shebang is fine now (hooks run).
+  Still left: the stale per-repo `.venv` directories (`dronefly/.venv` 715M, plus `cli`,
+  `core`, `discord`, `miner`, `doc`) and the loose `~/work/dronefly.db*` files - the
+  monorepo `.venv` is the only environment in use.
 
 ## Risks / Open Questions
 - ~~Async vs. Sync SQLAlchemy~~ **Resolved 2026-12-22:** stdlib `sqlite3` behind
