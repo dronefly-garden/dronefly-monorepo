@@ -1,10 +1,38 @@
 # Cutover plan: 0.7 (workspace DB) onto the production bots
 
-Status: **§3-§5 done 2026-12-27: the matched set is merged to `main` and tagged
-`v0.7.0.dev1`, CI green. Production is untouched and the standby is not aligned yet (§6,
-§7).** Written 2026-12-23 to survive an interruption; every claim below was verified that
+Status: **§3-§6 done 2026-12-27 and §7 is in progress: the matched set is merged and tagged
+`v0.7.0.dev1`, the standby is aligned at the tag, and production has the tag checked out with
+the 0.7 venv - Dronefly and SeedWasp restarted and migrated, Dumbo and Polistes still to
+restart.** Written 2026-12-23 to survive an interruption; every claim below was verified that
 day. Related: `core-writable-workspace.md` (what the release is), `hosts.md`
 (primary/standby state), `backlog.md` (what is deliberately out of scope).
+
+## Update 2026-12-27 (later): §6 done, §7 in progress, first regression fixed
+
+- **§6 standby** is done as far as it can go before §7 - see item 2 of the "Still ahead"
+  list below (`check_standby --quiet`: 28 passed, 21 failed, all §7 delta).
+- **§7 production**: the `/home/redbot` checkouts are at the tag (`dronefly c40bda5`,
+  `core 9452449`, `discord 929a9c2`, `cli db9324c`, `miner c830976`, `monorepo 7d31a9d`,
+  `Red-DiscordBot ed393aea`, `dronefly-bots 580104b`) and the venv is the 0.7 set on pyenv
+  3.11.10 (`Red-DiscordBot 3.5.26`, `aiohttp 3.14.5`, `filelock 4.5.1`,
+  `dronefly-core/-discord/-miner 0.7.0.dev1`). **Dronefly and SeedWasp were restarted
+  (12:45Z / 12:52Z) and imported their Red JSON into schema-5 `workspace.db`s; Dumbo and
+  Polistes are still on their 2026-12-24 processes and have no `workspace.db` yet.**
+- **First post-cutover regression - found and fixed.** `,tab birds from cantest` answered
+  "Place not found." `dronefly-core`'s `match_place` / `match_project` call
+  `workspace.inat_place_id()` / `inat_project_id()`, but the bot adapter
+  (`LayeredContextWorkspace`) only overrode `place_id()` / `project_id()`, so the calls fell
+  through to the read-only `Workspace` base - whose alias dicts are always empty - and
+  every alias went to iNat autocomplete/search instead of the DB. The `cantest` alias was
+  in Dronefly's DB (place `6712`, Canada) all along. Fixed in **`dronefly 4943764`**:
+  `inat_place_id`/`inat_project_id` overrides that pass the guild's `scope_key`, plus
+  `inatcog/tests/test_workspace_aliases.py` (the `match_place`/`match_project` path and the
+  unknown-alias autocomplete fallback); bot suite 114 passed. Nothing is published, so the
+  version stays `0.7.0.dev1` and `main` is one fix ahead of the tag: production and the
+  standby each need `git -C ~/dronefly pull --ff-only` (no dependency change, so no
+  re-sync needed) and the running instances a restart to load it. The checklist did not
+  catch this because no `config-layer` step runs a `from <alias>` query - that is an
+  automation candidate for the README's "What to automate next".
 
 ## Update 2026-12-27: merged and tagged (§3-§5 landed)
 
