@@ -462,6 +462,16 @@ code needs the fork's pins). README links to it from the Downloader status secti
 `dronefly-doc`'s "see the Installation instructions below" (which pointed at nothing) now
 links to INSTALL.md.
 
+Same day again (`dronefly c969d6a`): INSTALL.md's "Updating" gained *load, reload or
+restart* - `[p]reload inatcog` picks up changes inside `inatcog/` (Red unloads the
+extension and discord.py drops `inatcog.*` from `sys.modules`, verified in candidate
+discord.py 2.7.1 `_call_module_finalizers`), while `dronefly-core`/`-discord`/`-miner`,
+`Red-DiscordBot` or a venv dependency are editable installs that stay imported and need
+`[p]restart` - and *making `[p]restart` work*: code 26 needs a supervisor, so the launcher
+(`dronefly-bots/bin/run_dev_bot`, relaunches on 26, runs Red `--mentionable --dev`) or
+systemd (`red@.service` has `RestartForceExitStatus=26`), not a bare `uv run redbot`.
+CONTRIBUTING.md has the one-paragraph dev loop.
+
 ### `inatcog` Downloader install: stated as unavailable, `legacy-0.6` branch to use
 
 **Done 2026-12-27** (`dronefly 7c26e9a`). `[p]cog install Dronefly inatcog` fails for
