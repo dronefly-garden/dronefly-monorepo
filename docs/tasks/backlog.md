@@ -440,6 +440,15 @@ against `../pyinaturalist`).
   `rx_branch: legacy-0.6`, cogs `ebirdcog` + `inatcog` with the 0.6 requirement list.
   Side effect: the entry's `ebirdcog` is the 0.6 one (also installable, but not the 0.7
   rewrite). Drop the `@` when 0.7 installs from main.
+- Follow-up same day (`legacy-0.6` `95e9ca2`): the branch's `info.json` gained
+  `optional_privileged_intents` (`members` for membership status in user lists,
+  `message_content` for the `autoobs`/`dot_taxon` listeners) and
+  `required_privileged_intents: {}`, and its `end_user_data_statement` now discloses both.
+  0.6 predates the keys, so the Index and `[p]cog info` listed no intents at all even
+  though the code had always used them optionally. `min_bot_version` stays 3.5.24: 3.5.24's
+  `update_mixin` reads only the keys it knows, so these are ignored there. The release
+  that added the keys is **3.5.25** (#6829), not 3.5.26 - `git tag --contains 7a0bafd5`
+  and the 3.5.25 changelog both say so.
 
 ### Standby host aligned with the monorepo layout (0.7 cutover)
 
