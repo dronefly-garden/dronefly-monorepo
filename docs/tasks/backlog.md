@@ -301,6 +301,69 @@ of those yet.
 server. It is deliberate and documented in the `inat set` help; reconsider only if the implicit
 form proves confusing in a checklist or support context.
 
+### Natural-language query parsing: the lark sketch and the slash-command direction
+
+**Recorded 2026-12-27**, when closing out the `lark-parser` branch.
+
+**What existed.** The branch (`dronefly-core`, tip `8263f55`, 2023-12-17) had exactly one commit
+of its own, `6e01ca6` (2023-02-25) - "Initial version of lark-parser grammar" - adding a 36-line
+`dronefly/core/parsers/natural.lark` sketch (reproduced below) and the `lark` dependency. Nothing
+imported it; the branch's other two commits were already on `main`. The branch was deleted with
+the other superseded ones (SHA in `cutover-0.7.md`), and the sketch is copied here so it is not
+lost to git GC.
+
+**The complaint.** The free-text query grammar is hand-rolled and brittle:
+`dronefly-core/dronefly/core/parsers/natural.py` (~224 lines), `unixlike.py` (~176) and
+`url.py` (~81) - macros, option keywords, taxon selectors, quoted phrases. The idea was to move
+to a real grammar (`lark`) instead of ad-hoc scanning.
+
+**The direction actually taken.** Better slash commands - explicit parameters, autocomplete and
+descriptions - so there is less free text to parse in the first place. That is where the effort
+went, which is why this stays parked.
+
+**When to revisit.** Only if slash-command coverage stalls while free text is still the main
+input surface. Then choose between a `lark` grammar (a dependency, error messages, performance,
+learning curve) and a tokenizer rework of `natural.py` + `unixlike.py`. Not a priority.
+
+```lark
+%import common.INT
+%import common.LETTER
+%import unicode.WS
+
+OPTION_KEYWORD: /by|id-by|not-by|except-by|from|in-prj|on|since|until|added-on|added-since|added-until|opt|rank|with|per/i
+MACRO: /rg|nid|oldest|newest|reverse|my|home|faves|spp|species|unseen/i
+GROUP: /unknown|waspsonly|mothsonly|herps|lichenish|nonflowering|nonvascular|inverts|seaslugs|allfish/i
+KEYWORDS: OPTION_KEYWORD | MACRO | GROUP
+UNQUOTED_WORD: /\w+/ui
+FOUR_LETTER_CODE: LETTER ~ 4
+
+start: macros (WS taxon_selector_list)? (WS options)? | options | taxon_selector_list (WS options)*
+
+macros: MACRO (WS MACRO)*
+
+options: option (WS option)*
+
+option: MACRO | GROUP | (OPTION_KEYWORD WS option_words)
+
+taxon_selector_list: taxon_selector ("," taxon_selector)*
+
+taxon_selector: id | GROUP | (taxon_words (WS in_selector)?)
+
+taxon_words: FOUR_LETTER_CODE | option_words
+
+option_words: phrase_or_word (WS phrase_or_word)*
+
+phrase_or_word: phrase | UNQUOTED_WORD
+
+id: INT
+
+in_selector: "in" WS taxon_words
+
+phrase: "\"" words? "\""
+
+words: UNQUOTED_WORD (WS UNQUOTED_WORD)*
+```
+
 ## Done
 
 ### Standby host aligned with the monorepo layout (0.7 cutover)
