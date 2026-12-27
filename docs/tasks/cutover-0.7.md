@@ -50,11 +50,14 @@ day. Related: `core-writable-workspace.md` (what the release is), `hosts.md`
   is behind GitHub `main` by the 12-27 doc/checklist commits: `git pull --ff-only` as `redbot`)
   and `dronefly-core`'s branch (primary still on the merged
   `feature/core-writable-workspace`, standby on `main` at the same commit `9452449`:
-  `git checkout main` on production). **The first 0.7 backup is still to take**: the newest
-  `redv3_Dronefly_*` tarball is `2026-12-27T12-26Z`, which predates `workspace.db` (created
-  12:35Z) - run `bin/backup_redbot` and check for four `checkpointed` lines and
-  `cogs/INatCog/workspace.db` with no `-wal`/`-shm` in the tarball. Dumbo and Polistes remain
-  the last step.
+  `git checkout main` on production). **First 0.7 backup taken 13:43Z** (after restarting
+  Dronefly and SeedWasp): two `checkpointed` lines (Dumbo and Polistes do not load inatcog),
+  all four `backed up`, and the set mirrored to the standby with identical names/sizes. The
+  tarball's `cogs/INatCog/workspace.db` passes `pragma integrity_check` (schema 5, 2631
+  profiles, 510 aliases) and its `-wal` is 0 bytes (checkpoint `TRUNCATE`); the `-shm` and the
+  zero-length `-wal` still ride along because the running bot keeps them open, so the check
+  for a self-contained DB is `-wal` = 0 bytes (or absent), not "no `-wal`/`-shm`". Dumbo and
+  Polistes remain the last step.
 
 ## Update 2026-12-27: merged and tagged (§3-§5 landed)
 
@@ -444,8 +447,12 @@ that fails silently if skipped.
 7. **Restart the rest**: Dumbo, Polistes, SeedWasp; spot-check one command each.
 8. **Walk the rest of `config-layer.toml`**: parity with the snapshot, second restart does not
    re-import, permissions, events/badge, postflight (`schema_meta` = 5, counts).
-9. **First 0.7 backup**: run `bin/backup_redbot`, confirm four `checkpointed` lines and that the
-   tarball contains `cogs/INatCog/workspace.db` with no stray `-wal`/`-shm`; then `check_standby`.
+9. **First 0.7 backup**: run `bin/backup_redbot`; expect a `checkpointed` line per instance that
+   loads inatcog (Dronefly and SeedWasp - not Dumbo or Polistes) and `backed up` for each. In
+   the tarball `cogs/INatCog/workspace.db` must exist and its `-wal` must be **0 bytes**
+   (`-shm` and the truncated `-wal` still ride along because the running bot keeps them open;
+   `pragma integrity_check` on an extracted copy proves the DB is self-contained, so the check
+   is not "no `-wal`/`-shm`"); then `check_standby`.
 
 **Rollback**: 0.7 never writes Red Config, so revert = restore the §7.1 tarball + check out the
 old refs + restart. Write that sentence into the release note so nobody improvises at 2am.
