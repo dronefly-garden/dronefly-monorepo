@@ -603,7 +603,7 @@ members = [
 [package.metadata.requires-dev]
 dev = [
     { name = "pip" },
-    { name = "pyinaturalist", git = "https://github.com/pyinat/pyinaturalist.git?rev=main" },
+    { name = "pyinaturalist", git = "https://github.com/pyinat/pyinaturalist.git?rev=0336b0934072b88882e5dc6b85e207187bc97f6f" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "tomlkit" },
@@ -1208,7 +1208,7 @@ wheels = [
 [[package]]
 name = "pyinaturalist"
 version = "1.0.0"
-source = { git = "https://github.com/pyinat/pyinaturalist.git?rev=main#0336b0934072b88882e5dc6b85e207187bc97f6f" }
+source = { git = "https://github.com/pyinat/pyinaturalist.git?rev=0336b0934072b88882e5dc6b85e207187bc97f6f#0336b0934072b88882e5dc6b85e207187bc97f6f" }
 dependencies = [
     { name = "attrs" },
     { name = "keyring" },
