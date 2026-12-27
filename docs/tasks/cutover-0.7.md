@@ -28,11 +28,17 @@ day. Related: `core-writable-workspace.md` (what the release is), `hosts.md`
   `inat_place_id`/`inat_project_id` overrides that pass the guild's `scope_key`, plus
   `inatcog/tests/test_workspace_aliases.py` (the `match_place`/`match_project` path and the
   unknown-alias autocomplete fallback); bot suite 114 passed. Nothing is published, so the
-  version stays `0.7.0.dev1` and `main` is one fix ahead of the tag: production and the
-  standby each need `git -C ~/dronefly pull --ff-only` (no dependency change, so no
-  re-sync needed) and the running instances a restart to load it. The checklist did not
-  catch this because no `config-layer` step runs a `from <alias>` query - that is an
-  automation candidate for the README's "What to automate next".
+  version stays `0.7.0.dev1` and `main` is one fix ahead of the tag. **Deployed to production
+  the same day**: `dronefly` pulled to `4943764` on `bgpc` and inatcog reloaded on Dronefly;
+  `,tab birds from cantest` on the iNat server answers again. SeedWasp shares that checkout
+  and needs a reload (or its next restart); the standby still needs the same
+  `git -C ~/dronefly pull --ff-only` (no dependency change, so no re-sync is needed). The
+  test alias is `cantest` in the iNat hub (`525711945270296587`), added for the check;
+  `can` -> `6712` was only ever an alias in the other hub (`615263302485803019`), so
+  `,place can` on the iNat server resolved by autocomplete rather than as an alias.
+  The checklist did not catch this because no `config-layer` step runs a `from <alias>`
+  query - the `guild.aliases` step, which claimed "in queries" but only ran `,place can` /
+  `,project big`, was fixed to add `,taxon birds from can` (`dronefly-bots 92beef1`).
 
 ## Update 2026-12-27: merged and tagged (§3-§5 landed)
 
