@@ -99,7 +99,7 @@ production's PyPI 3.5.26 has it today as well.
    access to, cannot be restored at all - #6864 documents this as a known limitation, and
    it is precisely the scenario a backup exists for.
 
-**Why it matters to us now** (found while auditing the standby; see `hosts.md`): our
+**Why it matters to us now** (found while auditing the standby; see `dronefly-bots/docs/hosts.md`): our
 failover untars the tarball with `bin/restore_redbot`, which restores *data only* - the
 cog code is absent by design. The standby happens to have cogs from 2026-05, so a
 failover today would come up on that stale code and nothing would say so.
@@ -117,7 +117,7 @@ failover today would come up on that stale code and nothing would say so.
 
 **Blocker for (2) and (3), not (1):** the production bots do not run the fork yet - the
 venv resolves Red 3.5.26 from PyPI and `/home/redbot/Red-DiscordBot` sits on
-`3.5.8-fixes` (verified in `hosts.md`). A backup format extended only in the fork would be
+`3.5.8-fixes` (verified in `dronefly-bots/docs/hosts.md`). A backup format extended only in the fork would be
 a trap while production is on stock Red: a restore into stock Red would ignore or reject
 the extra data. Item (1) works on stock Red and should be done regardless.
 
@@ -125,7 +125,7 @@ the extra data. Item (1) works on stock Red and should be done regardless.
 
 **Recorded 2026-12-23 with the standby item; the align pass is done (see Done) but the
 automation is not.** The standby is aligned at the 0.7 set and `check_standby` passes all 49
-checks (`hosts.md`), but it is still refreshed by hand, so "ready" decays the moment production
+checks (`dronefly-bots/docs/hosts.md`), but it is still refreshed by hand, so "ready" decays the moment production
 is redeployed.
 
 **What remains.** (1) The nightly refresh on the standby: the tool now exists - `dronefly`'s
@@ -135,7 +135,7 @@ standby (safe - it runs nothing). (2) `bin/check_standby` on a schedule, weekly 
 the release pass, so a gap is reported before it is needed; the checker exits non-zero, so it
 can gate a release. (3) The failover drill (`checklists/failover.toml`): stop one bot on the
 primary, start it on the standby, check a command, then reverse - a standby that has never run
-a bot is a plan, not a capability. (4) Housekeeping from `cutover-0.7.md` §8: delete
+a bot is a plan, not a capability. (4) Housekeeping from `dronefly-bots/docs/history/cutover-0.7.md` §8: delete
 `~/bin/backup_redbot.old` and `~/bin/dronefly-miner-old.sh`, and `~/bin/backup_redbot.pre-symlink`
 after one clean night.
 
@@ -146,7 +146,7 @@ after one clean night.
 cog sets (Dumbo: 29 packages; Polistes: 18) were never exercised by `cogs.toml`, which covers
 Dronefly's and SeedWasp's set. They are best-effort for 0.7 and nobody has reported anything;
 if one of their cogs misbehaves on the fork (aiohttp 3.14 / Red 3.5.26 fork) the decision tree
-in `third-party-cogs.md` applies, same as for Dronefly's.
+in `dronefly-bots/docs/third-party-cogs.md` applies, same as for Dronefly's.
 
 ### Alert when Apis loses a privileged intent
 
@@ -282,7 +282,7 @@ inside `maybe_update_*`, which would log `Exception handling <add|remove> <emoji
 first - the checklist pressing an emoji that `REACTION_EMOJI` (`inatcog/embeds/inat.py`) does
 not map for that embed type, so nothing is dispatched at all.
 
-**Why it matters.** Those rows are the only per-button usage data, and `third-party-cogs.md`'s
+**Why it matters.** Those rows are the only per-button usage data, and `dronefly-bots/docs/third-party-cogs.md`'s
 decision tree leans on `commandstats` to "quantify usage before deciding". `cogs.toml`'s
 `stats.action` step also guards the inatcog -> commandstats event bridge, so it fails on both
 Apis and Dronefly until this is fixed.
@@ -341,9 +341,9 @@ command usage - but it should stop being the only place our own numbers live.
   favour of our own counters is an open question - the reaction branches that today only feed
   it are the first candidates to move.
 
-**Where it points.** `third-party-cogs.md`'s inventory already has `commandstats` as
+**Where it points.** `dronefly-bots/docs/third-party-cogs.md`'s inventory already has `commandstats` as
 **inline - collect our own command stats**; this item is that work made concrete. Note also that
-`third-party-cogs.md` leans on `commandstats` to "quantify usage before deciding" which cogs to
+`dronefly-bots/docs/third-party-cogs.md` leans on `commandstats` to "quantify usage before deciding" which cogs to
 shed - our own stats module would make that argument cheaper and more reliable.
 
 ### Non-Discord permission enforcement and the known-in default switch
@@ -373,7 +373,7 @@ form proves confusing in a checklist or support context.
 of its own, `6e01ca6` (2023-02-25) - "Initial version of lark-parser grammar" - adding a 36-line
 `dronefly/core/parsers/natural.lark` sketch (reproduced below) and the `lark` dependency. Nothing
 imported it; the branch's other two commits were already on `main`. The branch was deleted with
-the other superseded ones (SHA in `cutover-0.7.md`), and the sketch is copied here so it is not
+the other superseded ones (SHA in `dronefly-bots/docs/history/cutover-0.7.md`), and the sketch is copied here so it is not
 lost to git GC.
 
 **The complaint.** The free-text query grammar is hand-rolled and brittle:
@@ -430,6 +430,29 @@ words: UNQUOTED_WORD (WS UNQUOTED_WORD)*
 
 ## Done
 
+### Docs moved to the repos they describe
+
+**Done 2026-12-27.** The monorepo's `docs/tasks/` was a junk drawer - ops, a deployment
+record, an ops policy, design notes, planning, release comms - and the checklists and code
+docstrings already cited it from other repos. Now:
+
+- `dronefly-bots/docs/`: `hosts.md`, `third-party-cogs.md`, `history/cutover-0.7.md`,
+  `releases/0.7.md` - read with `check_standby` and the checklists that point at them.
+- `dronefly-core/docs/`: `core-writable-workspace.md`, `workspace-toml-schema.md` - beside
+  `query-notes.md`; the three docstrings that cited the schema note now say
+  `docs/workspace-toml-schema.md`, in the same repo.
+- `dronefly-monorepo/docs/backlog.md` stays (cross-repo planning has no other owner).
+- Unchanged: `.clinerules` (workspace-level), `dronefly`'s README/INSTALL/CONTRIBUTING,
+  the checklists, and `dronefly-bots/reports/` (history - quotes left alone).
+- Pointers updated in the same round: `checklists/failover.toml` (3),
+  `checklists/cogs.toml` (4), `dronefly-bots/README.md`, the three `dronefly-core`
+  docstrings, `dronefly/CONTRIBUTING.md`, `.clinerules` and this repo's README. Bare
+  `backlog.md` / `hosts.md` / etc. in the moved docs became repo-qualified
+  (`dronefly-monorepo/docs/backlog.md`, `dronefly-bots/docs/hosts.md`) rather than staying
+  ambiguous, and the stale `synrg/Red-DiscordBot` in `third-party-cogs.md` went with them.
+- Still separate: the wiki's Server owner guide into `dronefly-doc` (its `TODO: migrate`
+  stub), so the public docs stop being split between the wiki and Read the Docs.
+
 ### `dronefly-monorepo` and the Red fork moved to `dronefly-garden`
 
 **Done 2026-12-27.** Both were transferred from `synrg` (`gh api -X POST
@@ -484,7 +507,7 @@ written over tracked files. It is now a small subcommand script that treats the
   packages `bin/check_standby` compares.
 - `sync --from USER@HOST [--from-dir /home/redbot]` - read each checkout's branch and HEAD
   on that host over ssh, clone or reset the local one to the same commit, then
-  `uv sync --locked`. This is `hosts.md`'s "Making the standby ready" steps 1-2, so
+  `uv sync --locked`. This is `dronefly-bots/docs/hosts.md`'s "Making the standby ready" steps 1-2, so
   "nightly refresh on the standby" (Parked) now has its tool; it refuses a commit that
   exists only on the source host (the standby can only mirror what is pushed) and leaves
   units, `red.env`, instance data and the miner DB alone.
@@ -492,7 +515,7 @@ written over tracked files. It is now a small subcommand script that treats the
 Five tests in `inatcog/tests/test_setup_sh.py`: help text, unknown option, `sync` without
 `--from`, adopting an existing monorepo without rewriting anything (with a stub `uv`), and
 refusing a non-monorepo directory. `CONTRIBUTING.md` has a "Getting set up" section and
-README links to it; `hosts.md` points the standby steps at `setup.sh sync`. Not done: the
+README links to it; `dronefly-bots/docs/hosts.md` points the standby steps at `setup.sh sync`. Not done: the
 cron entry on the standby, and `--from` has no default (the ssh target is not the same
 from every host).
 
@@ -573,7 +596,7 @@ against `../pyinaturalist`).
 
 ### Standby host aligned with the monorepo layout (0.7 cutover)
 
-**Done 2026-12-27** (`cutover-0.7.md` §6; `hosts.md` *After the cutover*). The standby
+**Done 2026-12-27** (`dronefly-bots/docs/history/cutover-0.7.md` §6; `dronefly-bots/docs/hosts.md` *After the cutover*). The standby
 `atutuwej.wrweo.ca` had drifted to a legacy single-repo checkout (dronefly 0.5.3, Red 3.5.24
 in a pyenv env) with `red@.service` disabled and pointed at that pyenv interpreter. As
 `redbot`/root on the standby: `uv` installed; the eight repos cloned at `v0.7.0.dev1` and
@@ -636,7 +659,7 @@ skip both rsyncs, exit non-zero), because exit codes alone proved insufficient.
 **Follow-up, done 2026-12-23:** `dronefly-bots` pushed, `~/dronefly-bots` on `bgpc`
 fast-forwarded to `43e00e7`, and `~/bin/{backup,restore}_redbot` symlinked into the checkout
 (the old copy kept as `~/bin/backup_redbot.pre-symlink`). `git pull` is now the only
-deployment step for those scripts - details in `hosts.md`.
+deployment step for those scripts - details in `dronefly-bots/docs/hosts.md`.
 
 ### inatcog end user data statement: disclose the optional privileged intents
 

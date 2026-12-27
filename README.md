@@ -37,7 +37,7 @@ uv run --directory /home/redbot/dronefly-monorepo redbot <Instance>
 ```
 
 and under systemd with `dronefly-bots/systemd/red@.service`. `dronefly-bots/README.md` and
-`docs/tasks/hosts.md` hold the deployment and failover notes.
+`dronefly-bots/docs/hosts.md` hold the deployment and failover notes.
 
 ## What lives here
 
@@ -48,4 +48,5 @@ and under systemd with `dronefly-bots/systemd/red@.service`. `dronefly-bots/READ
   workspace database invariants.
 - `scripts/dep_health.py`, `deps-allowlist.toml` - the dependency checks that run in CI
   (`.github/workflows/deps.yml`).
-- `docs/` - the cross-repo planning and design notes.
+- `docs/backlog.md` - small parked items across the repos. Design notes live with the code
+  (`dronefly-core/docs/`), and operations notes with the runbooks (`dronefly-bots/docs/`).

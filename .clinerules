@@ -43,7 +43,7 @@
   copied from it.
 - **SeedWasp is not a test instance any more.** Merging it onto Dronefly is not opposed, but
   it is deferred until well after 0.7 and needs a *verified* bot first, in Discord's sense
-  above (see `backlog.md`).
+  above (see docs/backlog.md).
 - **One developer, so no PR ceremony.** Do not propose pull requests or review branches as a
   safeguard, and do not hold work back waiting for one. Commit and push straight to `main` in
   every repo: the `feature/core-writable-workspace` staging branches were merged by the 0.7
@@ -118,15 +118,21 @@
   `AGPL-3.0-or-later` where headers already exist.
 
 ## Repo layout & docs
-- `dronefly-monorepo` is the workspace root: docs, `.clinerules`, and the shared `uv.lock` only; the
-  code lives in the sibling checkouts (`../dronefly`, `../dronefly-core`, `../dronefly-discord`,
-  `../dronefly-cli`, `../dronefly-miner`). These rules cover all of them.
-- Planning/design docs live in `docs/tasks/`: `core-writable-workspace.md` (phase status),
-  `workspace-toml-schema.md` (data layout), `third-party-cogs.md` (parked plan to shed
-  third-party Red cogs as we move off Red), `hosts.md` (primary/standby topology, the
-  verified standby gaps, and the failover runbook), `cutover-0.7.md` (the 0.7 cutover record:
-  done 2026-12-27 - §1-§8 walked; what remains is Parked in `backlog.md`) and `backlog.md`
-  (small parked items). Update them in the same change as the code.
+- `dronefly-monorepo` is the workspace root: `.clinerules`, the shared `uv.lock`, and the
+  cross-repo backlog (`docs/backlog.md`); the code lives in the sibling checkouts
+  (`../dronefly`, `../dronefly-core`, `../dronefly-discord`, `../dronefly-cli`,
+  `../dronefly-miner`). These rules cover all of them.
+- A doc lives in the repo that owns the thing it describes (moved there 2026-12-27):
+  - `dronefly-bots/docs/` - operations: `hosts.md` (primary/standby topology, the verified
+    standby gaps, and the failover runbook), `third-party-cogs.md` (the plan to shed
+    third-party Red cogs as we move off Red), `history/cutover-0.7.md` (the 0.7 cutover
+    record: done 2026-12-27 - §1-§8 walked) and `releases/0.7.md` (the user-facing release
+    post).
+  - `dronefly-core/docs/` - design notes: `core-writable-workspace.md` (phase status) and
+    `workspace-toml-schema.md` (data layout).
+  - `dronefly-monorepo/docs/backlog.md` - small parked items across all repos.
+  - `dronefly-doc` - the public documentation site (Read the Docs).
+  Update them in the same change as the code.
 - The monorepo `.venv` is the only environment: the stale per-repo `.venv` directories were
   removed at the 0.7 close-out. The per-repo `uv.lock` files are real (each member owns one).
 
