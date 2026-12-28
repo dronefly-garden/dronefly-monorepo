@@ -255,8 +255,10 @@
   - revisit when upstream bumps them. No repo has a `dependabot.yml`: alerts and security
   fixes only, no version-update PRs.
 - Both checks run in `dronefly-monorepo/.github/workflows/deps.yml` and belong in a release pass.
-- Downloader installs (`[p]cog install`) are **not** supported this series: the suite ships
-  unreleased `0.7.0.devN` pins resolved from sibling checkouts. Run from a monorepo checkout.
+- Downloader installs (`[p]cog install`) are **not** supported this series. `0.7.0.dev1` is
+  published (2026-12-28), so the pinned `dronefly-*` requirements resolve, but Red 3.5.26's
+  `filelock==3.16.1` still conflicts with our `>=4.3.2,<5`; the restore is parked until Red
+  3.6. Run from a monorepo checkout.
 
 ## Pre-commit (it runs on commit — do not skip it)
 - Hooks are installed in every code repo's `.git/hooks/pre-commit` (the six with a
@@ -338,6 +340,13 @@
   the same round or the next run re-pins the old series and drops any dependency it does not know.
 - Bumping means: every component version, every pin, `inatcog/info.json`, `BASE_DEPS`, then
   `uv lock` in each member repo **and** at the monorepo root, then `uv lock --check` everywhere.
+- **Publishing (first done 2026-12-28 with `0.7.0.dev1`, which is now on PyPI):** the four
+  libraries go out with `uv publish` in dependency order (`dronefly-core` first - discord and
+  cli pin it exactly); `dronefly` and `dronefly-doc` are not PyPI packages. A published
+  `devN` **is** bumped from then on. `docs/roadmap.md` *The publish pass* holds the checklist
+  that the first pass had to fix - `[project.urls]`, `project.license-files` (uv_build does
+  not glob `LICENSE`), direct imports declared, no `git+` deps, tests out of the cli wheel -
+  plus the "verify from the index with a fresh uv cache" step and the tag move.
 - A new dev version does not exist on PyPI yet, so the bot resolves `dronefly-discord` and
   `dronefly-miner` from sibling checkouts via `[tool.uv.sources]`. pip - and therefore Red's cog
   installer - ignores that table and installs the pinned versions from PyPI, so end users and CI

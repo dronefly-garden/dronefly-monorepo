@@ -14,12 +14,10 @@ removed them) is the record.
 plan we publish is "back with Red 3.6". Two things have to be true, and
 neither is the pre-release dependencies we used to assume:
 
-1. **The 0.7 libraries are published.** `inatcog/info.json` pins
-   `dronefly-discord==0.7.0.dev1` and `dronefly-miner>=0.7.0.dev1`
-   (`dronefly-core==0.7.0.dev1` follows from the discord requirement). Publishing the
-   matched set is wanted independently of Downloader - the discord.py work needs it
-   too - and it is only a `uv publish` per repo once the metadata gaps in the previous
-   answer are closed (project URLs, miner LICENSE, `update_dev_deps.py` writing git URLs).
+1. ~~**The 0.7 libraries are published.**~~ **Done 2026-12-28:** `0.7.0.dev1` is on
+   PyPI for `dronefly-core`, `dronefly-discord`, `dronefly-cli` and `dronefly-miner`
+   (the metadata gaps were closed first - see `docs/roadmap.md`, *The publish pass*).
+   `inatcog/info.json`'s pins now resolve.
 2. **Red's `filelock` pin agrees with ours.** Upstream Red 3.5.25+ pins
    `filelock==3.16.1` and our floor is `>=4.3.2,<5`, so
    `Red-DiscordBot>=3.5.26,<4` in `info.json` cannot resolve against PyPI even once (1)

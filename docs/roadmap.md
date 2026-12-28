@@ -1,0 +1,145 @@
+# Roadmap: the 0.7 series, the 0.8 split, and publishing
+
+Status: living plan, started 2026-12-28. Each decision carries the reason it was
+taken so the next person does not relitigate it; small parked items stay in
+`backlog.md`, operations in `dronefly-bots/docs/`, design in `dronefly-core/docs/`.
+
+## Where we are (2026-12-28)
+
+- Production (Dronefly and SeedWasp) and the standby run the 0.7 set since the
+  cutover on 2026-12-27 (`dronefly-bots/docs/history/cutover-0.7.md`).
+- **`0.7.0.dev1` is published to PyPI** (2026-12-28) for the four libraries:
+  `dronefly-core`, `dronefly-discord`, `dronefly-cli`, `dronefly-miner`. `dronefly`
+  (the bot and its cogs) is not a PyPI package (`[tool.uv] package = false`) and
+  `dronefly-doc` is not published; neither is needed for an install.
+- The `v0.7.0.dev1` tags were advanced to the publish commits and force-pushed, so
+  tag == published artifact apart from doc/README text.
+- **A bare install still gets the old stable set**: `pip install dronefly-cli`
+  resolves 0.3.1 today because pip skips prereleases. A dev version needs `--pre`
+  (uv: `--prerelease=allow`) or the exact pin. So "PyPI looks stale" is answered
+  for the dev audience now, and for everyone at 0.7.0.
+- **A Downloader install still does not work**, and publishing did not change
+  that: Red 3.5.26 pins `filelock==3.16.1` against our `>=4.3.2,<5`. That is the
+  remaining half of the parked *Restore `inatcog`'s Red Downloader install* item
+  and it waits on Red 3.6. Publishing cleared its other half (the pinned
+  `dronefly-*` requirements now resolve from PyPI).
+
+## The 0.7 series
+
+**Goal (operator, 2026-12-28):** get out something that can attract collaborators
+and non-coding helpers - the way early collaborators helped with docs and planning
+- not something ready-to-use for anyone but developers and the most intrepid early
+adopters. That sets the bar: quality, clarity and a coherent story, not features.
+
+**In scope** (all quality, no new user-facing features):
+
+- the `react …` `commandstats` rows that stopped counting (backlog), so
+  `cogs.toml`'s `stats.action` step is a real gate again on Apis and Dronefly;
+- help, on the parked *"just enough"* standard: app-command parameter
+  descriptions, autocomplete and actionable errors ahead of docstring prose; no
+  documentation site on the strength of it;
+- docs: `dronefly-doc` refresh, README/INSTALL accuracy, the release note;
+- `dronefly-cli` improvements are allowed - it is a developer-facing tool;
+- ops quality that is not user-facing: standby automation, the `dronefly-miner`
+  systemd timer, cutover housekeeping (all backlog).
+
+**Out of scope for 0.7:** new user-facing features; anything that would make the
+CLI a user-facing product (see 0.8).
+
+### Decision (2026-12-28): a stable 0.7.0 may depend on upstream prereleases
+
+`dronefly-core`/`dronefly-discord` require `pyinaturalist>=1.0.0.dev3` and
+`dronefly-miner` requires `pyinaturalist-convert>=0.10.0.dev0`; both are
+prerelease-only upstream today. Accepted for the 0.7.0 final, on condition that
+**the caveat is stated up front** - in the release post and on the package pages:
+"0.7.0 requires unreleased upstream prereleases". (pip and uv resolve them
+because the specifier itself names a prerelease.)
+
+Consequence: **Red 3.6 is not a 0.7 blocker.** It gates only the Cog Index /
+Downloader restore, which the 0.7 release note already confines to "0.7 goes back
+on the Index with Red 3.6". The same applies to the upstream 1.0.0 / 0.10.0
+finals: if they ship first, raise the floors and drop the caveat; if not, 0.7.0
+goes out without them.
+
+### Escape hatch: 0.7 → 0.8 (cut-off 2027-01-31)
+
+0.7 is not to drag. If the quality list is not done by **2027-01-31**, cut
+`0.7.0` from whatever the dev series holds, move the stragglers to `0.7.1` or
+0.8, and open `0.8.0.dev1` (a new MINOR base across the matched set, monorepo
+root tracking it). The escape costs only the release-note edit described above,
+so there is no reason to let 0.7 become a siege.
+
+### Closing the series
+
+Bump the matched base to `0.7.0` in all six components, the pins,
+`inatcog/info.json` and `BASE_DEPS`, relock each member and the root,
+`setup.sh check`, `setup.sh test`, `setup.sh lint`, walk `smoke.toml` on Apis,
+publish (§*The publish pass*), then post `dronefly-bots/docs/releases/0.7.md`
+(the note written for the dev1 cutover; it needs a 0.7.0 pass).
+
+## 0.8: two tracks
+
+**Track A - keep moving things down into core.** Portability and layering work
+with no user-visible feature: the Step 4 shared command services
+(`dronefly/core/commands/user.py`) and Bombus onboarding, the `dronefly-discord`
+`InteractionContext` protocol and a pagination/menu replacement for Red menus,
+wiring `dronefly/core/permissions.py` resolvers for non-Discord ports, and the
+"our own stats module" item (which is the natural first schema-v6 bump).
+
+**Track B - user-facing, app-command led.** Continue the direction the miner
+started: take advantage of what Discord app commands can do - explicit
+parameters, autocomplete, descriptions, actionable errors - so the bot is
+self-explanatory rather than documented. No specific features are planned yet;
+this is a standing direction with a slot, and it retires the parked
+natural-language-parsing and help items rather than adding to them.
+
+**Parked until 0.8 or later:** anything that turns `dronefly-cli` into a
+user-facing product, including a GUI front-end (backlog: *Standalone Dronefly*).
+It needs published packages (now true) and a lifecycle story first.
+
+## The publish pass (repeat for 0.7.0)
+
+What the first pass (2026-12-28) had to fix, kept as a checklist:
+
+1. **Metadata invariants** - all four libraries: `[project.urls]` (Homepage,
+   Source, Issues); `license-files = ["LICENSE"]` (uv_build does *not* glob it,
+   so without the key a wheel carries the licence expression and no licence text;
+   `dronefly-miner` had no `LICENSE` file at all); every directly imported
+   third-party package declared (the pass found `attrs`, `platformdirs`,
+   `requests`, `rich` and `pyinaturalist` arriving only transitively); no `git+`
+   URLs in published dependencies; `dronefly-cli` builds with hatchling and must
+   exclude `dronefly_cli/tests` from the wheel.
+2. **`update_dev_deps.py` stays in step**: `BASE_DEPS` mirrors the published
+   specifiers, and git URLs are opt-in (`--git-snapshots`). It rewrites the
+   dependency arrays from `BASE_DEPS` and drops inline comments, so a note about
+   a requirement belongs *above* `dependencies`, not beside it.
+3. **Version discipline**: a `devN` that was never published is not bumped -
+   `0.7.0.dev1` was published as-is rather than promoted to `.dev2`; the next
+   publish in the series is the first real bump. PyPI versions are immutable, so
+   the only undo is a yank.
+4. **Build and publish in dependency order**: `dronefly-core` first, then
+   `dronefly-discord`, `dronefly-cli`, `dronefly-miner` (discord and cli pin the
+   core version exactly). `uv build --out-dir dist`, `uv publish --dry-run`,
+   `uv publish --check-url https://pypi.org/simple` (idempotent on a re-run).
+5. **Verify from the index**, in a throwaway venv with a *fresh uv cache* (uv's
+   index cache lagged the upload by minutes and reported "no version"):
+   `uv pip install --prerelease=allow 'dronefly-cli==0.7.0.dev1'
+   'dronefly-miner==0.7.0.dev1' 'dronefly-discord==0.7.0.dev1'`, then
+   `dronefly --help`, `dronefly-miner --help`, an import of `dronefly.core` /
+   `.discord` / `.miner`, and a check that each distribution carries its
+   Project-URLs and licence. Finally move the `vX.Y.Z.devN` tags to the publish
+   commits and push.
+
+## Decisions log
+
+- **2026-12-28 - publish `0.7.0.dev1` as-is, not `.dev2`.** It had never been
+  published (production ran it from a monorepo checkout), so the never-published
+  rule applies, and the tag, the deployed refs, the release note and the
+  checklists all already say `0.7.0.dev1`.
+- **2026-12-28 - 0.7's audience is collaborators and early adopters**, so the
+  series is quality-only and the release note leads with caveats.
+- **2026-12-28 - 0.7.0 may depend on upstream prereleases**, provided the caveat
+  is stated up front; Red 3.6 therefore gates only the Downloader/Index restore.
+- **2026-12-28 - 0.7 → 0.8 cut-off at 2027-01-31.**
+- **2026-12-28 - a CLI GUI (and any user-facing CLI work) is 0.8 or later**; 0.7
+  may still improve the CLI as a developer tool.
