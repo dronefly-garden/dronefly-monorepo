@@ -8,16 +8,17 @@ taken so the next person does not relitigate it; small parked items stay in
 
 - Production (Dronefly and SeedWasp) and the standby run the 0.7 set since the
   cutover on 2026-12-27 (`dronefly-bots/docs/history/cutover-0.7.md`).
-- **`0.7.0.dev2` is the published set** (PyPI, 2026-12-28) for the four libraries:
-  `dronefly-core`, `dronefly-discord`, `dronefly-cli`, `dronefly-miner`; `0.7.0.dev1`
-  was the first publish, earlier the same day. **Production and the standby stay on
-  `0.7.0.dev1`**: dev2 changes no bot behaviour, it carries the corrected READMEs
-  and metadata (the `.dev1` PyPI pages still called the 0.7 code "unreleased" and
-  gave the `uvx` line without `--prerelease=allow`). `dronefly` (the bot and its
-  cogs) is not a PyPI package (`[tool.uv] package = false`) and `dronefly-doc` is
-  not published; neither is needed for an install.
+- **`0.7.0.dev3` is the published set** (PyPI, 2026-12-28) for the four libraries:
+  `dronefly-core`, `dronefly-discord`, `dronefly-cli`, `dronefly-miner`. `0.7.0.dev2`
+  was the second publish and `0.7.0.dev1` the first, earlier the same day. `dev3`
+  carries the team-framing docs and metadata, the corrected Downloader notes, and
+  the first pax sdists. **Production and the standby stay on `0.7.0.dev1`**:
+  nothing since `.dev1` changes bot behaviour. `dronefly` (the bot and its cogs) is
+  not a PyPI package (`[tool.uv] package = false`) and `dronefly-doc` is not
+  published; neither is needed for an install.
 - The `v0.7.0.dev1` tags were advanced to the publish commits and force-pushed so
-  tag == published artifact; `v0.7.0.dev2` marks the second publish.
+  tag == published artifact; `v0.7.0.dev2` marks the second publish and
+  `v0.7.0.dev3` the third.
 - **A plain install of the CLI lands on the 0.7 set** (2026-12-28): the pre-0.7
   stable releases of `dronefly-cli` were deleted from PyPI, so
   `pip install dronefly-cli` and `uv pip install dronefly-cli` resolve
@@ -182,8 +183,8 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
    as much as the uv upgrade: with the old range uv 0.14 falls back to PEP 517
    and the old `uv_build` and still writes GNU headers. (`dronefly-cli`'s
    hatchling was already pax.) Fresh sdists from all three libraries now carry
-   the pax magic; `0.7.0.dev1`/`.dev2` stay GNU on PyPI, and the next publish is
-   the first pax set. The uv upgrade also brought 0.14's breaking changes
+   the pax magic; `0.7.0.dev1`/`.dev2` stay GNU on PyPI, and `0.7.0.dev3` is the
+   first pax set. The uv upgrade also brought 0.14's breaking changes
    (content-addressed cache, system certificates on macOS/Windows).
 
 ## Decisions log
@@ -198,6 +199,10 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
   for the one package meant to be tried out. First real bump of the series
   (`.dev1` was published); production and the standby stay on `.dev1`, since
   nothing in `.dev2` changes the bot.
+- **2026-12-28 - publish `0.7.0.dev3`.** First pax sdist set and the team-framing
+  pass (cog/repo metadata, READMEs, docs, PyPI authors); the Downloader/README text
+  now names only the Red 3.6 `filelock` blocker. Production and the standby stay on
+  `.dev1` - no bot behaviour changed since.
 - **2026-12-28 - 0.7's audience is collaborators and early adopters**, so the
   series is quality-only and the release note leads with caveats.
 - **2026-12-28 - 0.7.0 may depend on upstream prereleases**, provided the caveat
