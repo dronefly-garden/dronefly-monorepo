@@ -418,3 +418,89 @@ phrase: "\"" words? "\""
 
 words: UNQUOTED_WORD (WS UNQUOTED_WORD)*
 ```
+
+### Miner refresh as a systemd timer, and other outside-of-dev lifecycle jobs
+
+**Recorded 2026-12-28. Parked.** The bot hosts start services with systemd
+(`dronefly-bots/systemd/red@.service` + `red.env`, one `red@<Bot>.service` per instance) but
+every *scheduled* job is still a hand-maintained user crontab:
+
+- **Miner rebuild** - `redbot`'s crontab runs `~/bin/dronefly-miner.sh` at 01:00 daily, which
+  runs `nice -n 19 ... uv run dronefly-miner build` with output to
+  `~/.local/share/dronefly-miner/build.log` (the recipe is `dronefly-miner/README.md`
+  *Example scheduled build*, which still names a stale `/home/synrg/.local/bin/uv`). The
+  developer's own `synrg` account keeps the same sort of entry for the dev instances. Nothing
+  compares those crontabs between hosts or records them in the repo.
+- **Nightly backup** - `~/bin/backup_redbot` at 04:00, also a crontab entry
+  (`dronefly-bots/README.md`, `checklists/failover.toml` `publish.cron`).
+- **Standby** - nothing schedules the miner build there: `hosts.md` step 6 rebuilds `taxa.db`
+  by hand and `failover.toml` `publish.cron` tells the operator to copy the primary's crontab
+  entries (including the miner rebuild). `bin/check_standby` checks only that `taxa.db` exists
+  and is non-empty (~line 246), not how old it is.
+
+**Why it matters.** A stale `taxa.db` degrades autocomplete silently - no log line, no alert -
+and a failover onto a standby whose DB was never refreshed inherits the staleness. Scheduled
+jobs that live only in `crontab -l` are invisible to `check_standby`, the release checklists
+and git; the 2026-12-21 frozen-mirror bug (cron exited 0 for days) is the same class of
+failure - nothing asserted freshness.
+
+**When picked up** (the miner timer; the backup job is the obvious second candidate - decide
+whether to fold it in or keep the scope explicit):
+
+1. Add `dronefly-bots/systemd/dronefly-miner.service` + `dronefly-miner.timer` next to
+   `red@.service`: `User=redbot`, `Nice=19`, `After=`/`Wants=network-online.target`,
+   `Persistent=true`, daily 01:00 local, logs to the journal instead of `build.log`.
+   ExecStart goes through the monorepo venv because production runs the unreleased set:
+   `uv run --directory /home/redbot/dronefly-monorepo dronefly-miner build`. The
+   standalone-user form (`uvx dronefly-miner build`) is not the fleet's.
+2. Install and `systemctl enable --now` it on both primary and standby; update `hosts.md`
+   (*Keeping it ready*, step 6) and change `failover.toml` `publish.cron` to enable the timer
+   instead of copying crontab lines. Delete `~/bin/dronefly-miner.sh` (and the
+   `~/bin/dronefly-miner-old.sh` housekeeping item) once the timer is live.
+3. Replace the crontab recipe in `dronefly-miner/README.md` with the unit install (or point
+   at `dronefly-bots/systemd/`) and fix its stale `uv` path.
+4. Extend `bin/check_standby` with a `taxa.db` age check and/or the timer's enabled state on
+   both hosts, so freshness is measured like the rest of the standby.
+5. Open decisions: how the dev host's `synrg` DB is scheduled (user unit with lingering, a
+   `miner@.service` template on `User=%i`, or leave `synrg`'s cron alone); and whether
+   `setup.sh` grows a task for this - it deliberately touches no systemd units (`cmd_sync`
+   says so), and `setup.sh` is a workspace tool assuming sibling checkouts, so a `setup.sh`
+   task would be a check/report, not the lifecycle mechanism for standalone users.
+
+Note the build is safe to schedule while the bot serves reads: `load_fts_data()` builds
+`taxa.db.building` and `replace()`s `taxa.db` atomically; keep that invariant if the build code
+is touched. Downloads only happen when the upstream DWC-A archives are newer (7-day
+observation / 28-day taxonomy cadence), so a daily timer mostly exits without work; a build
+takes under half an hour and needs ~30 GiB of disk while downloading.
+
+### Standalone Dronefly (no Discord bot): fuller CLI, lifecycle, and a web GUI direction
+
+**Recorded 2026-12-28. Parked - a direction, not a plan.** This becomes pressing only when
+Dronefly is useful all on its own, apart from running a Discord bot - which very few users
+will want to do today. Nothing here is scheduled.
+
+**What exists.** `dronefly-cli` is an interactive TUI built on `dronefly-core` alone
+(`taxon`, `user`, `init`/`import`/`export`, no config storage - `INAT_PLACE_ID`/`INAT_USER_ID`
+env vars, standalone DB at `~/.local/share/dronefly-core/workspace.db`). `dronefly-miner` has
+one command, `build` (no `status`/`verify`; the up-to-date check is inside `build`). `setup.sh`
+is a workspace tool that assumes a monorepo and its sibling checkouts. Scheduled refresh,
+data-freshness checks and configuration all live outside these, in shell recipes and crontabs
+(see the entry above).
+
+**At that stage** the concern is a self-contained operator experience:
+
+- **CLI:** a more complete command set - configuration, workspace management, alias/permission
+  writes (the `dronefly.core.permissions` resolvers are unwired outside Discord; see
+  *Non-Discord permission enforcement and the known-in default switch* above), and a way to
+  drive the miner or check its DB.
+- **Lifecycle:** supported scheduling that does not assume a `redbot` account on a monorepo
+  host (systemd timers or generated unit files, plus docs for other schedulers).
+- **GUI:** possibly, if built probably static web pages rendering the rich outputs, maybe
+  driven by a JS harness over the CLI, rather than a server.
+- **Packaging is a prerequisite either way:** standalone users install published packages
+  (`dronefly-core`, `dronefly-cli`, `dronefly-miner` on PyPI), not a sibling-checkout venv -
+  the publishing step is already wanted by the *Restore `inatcog`'s Red Downloader install*
+  item.
+
+**Until then** keep `setup.sh` a workspace tool and do not grow scheduling/CLI/web surface on
+the strength of this item.
