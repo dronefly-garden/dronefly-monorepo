@@ -93,9 +93,10 @@
   Never `python -m ...`, `pip install`, `poetry`, or `conda`.
 - Routine workspace commands go through `dronefly/setup.sh`: `test [REPO...]` (each repo's suite
   in the shared venv), `run REPO CMD...`, `cli [ARGS...]` (the Dronefly CLI from the shared
-  venv), `lint`, `check` (every lock + dep health), `shell`, plus `status`/`update`/`sync`/`init`.
-  It lives in the `dronefly` checkout and resolves the monorepo from its own location (or
-  `--monorepo`), so it runs from any directory.
+  venv), `miner [ARGS...]` (dronefly-miner, e.g. `miner build`), `lint`, `check` (every lock +
+  dep health), `shell`, plus `status`/`update`/`sync`/`init`. It lives in the `dronefly`
+  checkout and resolves the monorepo from its own location (or `--monorepo`), so it runs from
+  any directory.
 - `uv sync` to materialize the env, `uv add` / `uv remove` to change deps, `uv lock` after any
   `pyproject.toml` change. Never hand-edit `uv.lock`.
 - Declare dependencies in the `pyproject.toml` of the repo that owns the code (`[dependency-groups] dev`,
@@ -148,7 +149,7 @@
 - Every repo ships a top-level `tests/` package, so one pytest run spanning repos fails with
   `ModuleNotFoundError: No module named 'tests.<module>'`. Run each suite from its own checkout:
   - `cd ../dronefly && ./setup.sh test` - all five, or name one: `./setup.sh test core`
-  - suites today: `dronefly-core` 189, `dronefly-discord` 50, `dronefly` 130,
+  - suites today: `dronefly-core` 189, `dronefly-discord` 50, `dronefly` 131,
     `dronefly-cli` 15, `dronefly-miner` 1
   - the underlying command is `cd ../<repo> && uv run --project ../dronefly-monorepo pytest -q`
     (or `../dronefly/setup.sh run <repo> pytest -q ...`); `setup.sh shell` makes plain
