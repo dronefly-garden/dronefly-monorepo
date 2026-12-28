@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11.5, <3.12"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -406,7 +406,7 @@ wheels = [
 
 [[package]]
 name = "dronefly"
-version = "0.7.0.dev2"
+version = "0.7.0.dev3"
 source = { editable = "../dronefly" }
 dependencies = [
     { name = "aiohttp-retry" },
@@ -444,7 +444,7 @@ dev = [
 
 [[package]]
 name = "dronefly-cli"
-version = "0.7.0.dev2"
+version = "0.7.0.dev3"
 source = { editable = "../dronefly-cli" }
 dependencies = [
     { name = "attrs" },
@@ -475,7 +475,7 @@ dev = [
 
 [[package]]
 name = "dronefly-core"
-version = "0.7.0.dev2"
+version = "0.7.0.dev3"
 source = { editable = "../dronefly-core" }
 dependencies = [
     { name = "attrs" },
@@ -518,7 +518,7 @@ dev = [
 
 [[package]]
 name = "dronefly-discord"
-version = "0.7.0.dev2"
+version = "0.7.0.dev3"
 source = { editable = "../dronefly-discord" }
 dependencies = [
     { name = "discord-py" },
@@ -549,7 +549,7 @@ dev = [
 
 [[package]]
 name = "dronefly-miner"
-version = "0.7.0.dev2"
+version = "0.7.0.dev3"
 source = { editable = "../dronefly-miner" }
 dependencies = [
     { name = "alembic" },
@@ -595,8 +595,9 @@ dev = [
 
 [[package]]
 name = "dronefly-monorepo"
-version = "0.7.0.dev2"
+version = "0.7.0.dev3"
 source = { virtual = "." }
+default-groups = ["dev", "members"]
 
 [package.dev-dependencies]
 dev = [

@@ -144,12 +144,22 @@
 - The monorepo `.venv` is the only environment: the last per-repo `.venv` directories were
   removed 2026-12-28. The per-repo `uv.lock` files are real (each member owns one) and
   `setup.sh check` runs `uv lock --check` in every repo.
+- **The project's name in public text.** The project is the **Dronefly Project**, maintained
+  by the **Dronefly Project team**. GitHub is `dronefly-garden` only because the `dronefly`
+  organization name was already taken - say so when explaining the org name. Cog `info.json`
+  (`author`, `install_msg`, `short`, `description`), `pyproject.toml` `authors`, the READMEs
+  and the docs site name the project/team, not a person;
+  `dronefly/inatcog/tests/test_info_json.py` guards the cog and repo metadata. Per-person
+  credit belongs in `CONTRIBUTORS.md`, and legal copyright stays as it is in `LICENSE`.
+  Public framing: the Dronefly Discord bot is the first thing built (and still the main
+  application); the framework being built out of its components will let us build the rest -
+  other chat platforms, chat-style interfaces, and biodiversity platforms.
 
 ## Running suites (one repo at a time)
 - Every repo ships a top-level `tests/` package, so one pytest run spanning repos fails with
   `ModuleNotFoundError: No module named 'tests.<module>'`. Run each suite from its own checkout:
   - `cd ../dronefly && ./setup.sh test` - all five, or name one: `./setup.sh test core`
-  - suites today: `dronefly-core` 189, `dronefly-discord` 50, `dronefly` 131,
+  - suites today: `dronefly-core` 189, `dronefly-discord` 50, `dronefly` 132,
     `dronefly-cli` 15, `dronefly-miner` 1
   - the underlying command is `cd ../<repo> && uv run --project ../dronefly-monorepo pytest -q`
     (or `../dronefly/setup.sh run <repo> pytest -q ...`); `setup.sh shell` makes plain

@@ -35,25 +35,6 @@ Un-parking also means **reverting the Red-Index entry**: a PR to
 `Cog-Creators/Red-Index` taking the `@legacy-0.6` suffix off `repositories.yaml` line 39, so
 the Index offers the default branch again (done 2026-12-27 as #204 in the other direction).
 
-### Repo root `info.json`: what the Index shows for Dronefly is stale
-
-**Recorded 2026-12-27, not now** - noted while improving the Cog Index listing.
-
-`dronefly/info.json` at the repo root is the repo-level metadata the Index shows as the
-repo's name/short/description; the per-cog entries come from `inatcog/info.json` and
-`ebirdcog/info.json`. Both branches still carry:
-
-```json
-{"author": ["SyntheticBee"], "install_msg": "Thank you for installing Dronefly by SyntheticBee",
- "name": "Dronefly", "short": "Red V3 Cogs for naturalists by SyntheticBee",
- "description": "Red V3 Cogs for naturalists by SyntheticBee"}
-```
-
-It credits a person instead of the project, and "Red V3 Cogs" will read oddly as the cogs
-move toward a plain discord.py bot. Reword when we next touch the listing: name the project
-and what the two cogs do (iNaturalist, eBird). It is inert for installs - no `requirements`
-or version fields - so this is cosmetic.
-
 ### Backup cogs: what already shipped, and what a fork patch would still add
 
 **Recorded 2026-12-23.** Verified against upstream GitHub and against our fork.

@@ -1,5 +1,8 @@
 # dronefly-monorepo
 
+Part of the [Dronefly Project](https://github.com/dronefly-garden), developed and
+maintained by the Dronefly Project team.
+
 The Dronefly workspace: the root `pyproject.toml` and `uv.lock` that pin the whole suite,
 the rules for working across it (`.clinerules`), the dependency-health check, and the notes
 that span more than one repository.
