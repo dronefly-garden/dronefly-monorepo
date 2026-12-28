@@ -170,6 +170,19 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
    `uv pip install dronefly-cli` must resolve the dev version with **no flags**
    (so: no live final release of `dronefly-cli`), and
    `uvx --prerelease=allow --from dronefly-cli dronefly --help` must run.
+7. **pax sdists** - PyPI warned on `dronefly_miner-0.7.0.dev1` (2026-12-28) that
+   its sdist has GNU-style tar headers, and says it will require the pax format
+   for all new sdists (warehouse#21012 is open with a promised warning and
+   deprecation period; uploads already on PyPI stay as they are). `uv_build`
+   before 0.14.0 writes GNU headers (`ustar  \0`; `dronefly-core` and
+   `dronefly-discord` too), and uv/uv_build 0.14.0 (2026-12-17) switched to pax
+   (`ustar\0` + `00`, via `tar-codec`). Before the next publish: upgrade the
+   host's `uv` to `>=0.14.0` and raise the `[build-system]` pin in
+   `dronefly-core`, `dronefly-discord` and `dronefly-miner` from
+   `uv_build>=0.11.21,<0.12.0` to `uv_build>=0.14.0,<0.15` (`dronefly-cli`'s
+   hatchling is already pax). Check a freshly built sdist's magic at offset 257
+   before uploading. The uv upgrade also brings 0.14's breaking changes
+   (content-addressed cache, system certificates on macOS/Windows).
 
 ## Decisions log
 
