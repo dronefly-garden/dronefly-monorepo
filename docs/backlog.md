@@ -1,29 +1,17 @@
 # Backlog: small parked items
 
 Status: living list (started 2026-12-23) for items too small to warrant their own
-doc. Bigger efforts get their own file in this directory. Implemented items move to
-`## Done` at the end so their reasoning survives.
+doc. Bigger efforts get their own file in this directory. Only work still to do lives
+here: finished items are deleted, and the git history (with the commit message that
+removed them) is the record.
 
 ## Parked
-
-### Point the host checkouts' origins at `dronefly-garden`
-
-**Recorded 2026-12-27.** The monorepo and the Red fork moved to `dronefly-garden` (see
-Done). The dev workspace's remotes are updated; production and the standby still say
-`synrg/...`, which redirects but is not canonical, and the checkouts are `redbot`-owned on
-both hosts (no passwordless sudo from `synrg`). Do both hosts in one go - `check_standby`
-compares origin strings between them:
-
-```
-sudo -u redbot git -C /home/redbot/dronefly-monorepo remote set-url origin https://github.com/dronefly-garden/dronefly-monorepo.git
-sudo -u redbot git -C /home/redbot/Red-DiscordBot remote set-url origin https://github.com/dronefly-garden/Red-DiscordBot.git
-```
 
 ### Restore `inatcog`'s Red Downloader install (planned for Red 3.6)
 
 **Recorded 2026-12-27.** The README/INSTALL now say the cog cannot be installed with
-`[p]cog install` and point at the frozen `legacy-0.6` branch for a working install (see
-Done). The plan we publish is "back with Red 3.6". Two things have to be true, and
+`[p]cog install` and point at the frozen `legacy-0.6` branch for a working install. The
+plan we publish is "back with Red 3.6". Two things have to be true, and
 neither is the pre-release dependencies we used to assume:
 
 1. **The 0.7 libraries are published.** `inatcog/info.json` pins
@@ -51,7 +39,7 @@ the Index offers the default branch again (done 2026-12-27 as #204 in the other 
 
 ### Repo root `info.json`: what the Index shows for Dronefly is stale
 
-**Recorded 2026-12-27, not now** - noted while improving the Cog Index listing (Done).
+**Recorded 2026-12-27, not now** - noted while improving the Cog Index listing.
 
 `dronefly/info.json` at the repo root is the repo-level metadata the Index shows as the
 repo's name/short/description; the per-cog entries come from `inatcog/info.json` and
@@ -78,7 +66,7 @@ or version fields - so this is cosmetic.
 **3.6.0** milestone until 2026-03-29. It is already in our fork (base tag 3.5.26) as
 `a234fc1e`, alongside #6755 (repo list in the backup) and #6864 (docs on what a backup
 contains). So we are not waiting on 3.6 for this: it shipped two minor releases ago, and
-production's PyPI 3.5.26 has it today as well.
+upstream 3.5.26 has it too.
 
 **What it does** (`create_backup` + `restore_instance`):
 
@@ -115,21 +103,24 @@ failover today would come up on that stale code and nothing would say so.
 3. Only then weigh embedding the cog code itself in the tarball. Self-contained backups
    that survive a deleted repo, at the cost of size, licensing questions, and staleness.
 
-**Blocker for (2) and (3), not (1):** the production bots do not run the fork yet - the
-venv resolves Red 3.5.26 from PyPI and `/home/redbot/Red-DiscordBot` sits on
-`3.5.8-fixes` (verified in `dronefly-bots/docs/hosts.md`). A backup format extended only in the fork would be
-a trap while production is on stock Red: a restore into stock Red would ignore or reject
-the extra data. Item (1) works on stock Red and should be done regardless.
+**The fork is no longer a blocker for (2) and (3).** When this was recorded the production
+bots did not run the fork yet (Red 3.5.26 from PyPI, `/home/redbot/Red-DiscordBot` on
+`3.5.8-fixes`), so a backup format extended only in the fork would have been a trap. The
+0.7 cutover (2026-12-27) moved production and the standby onto the fork itself
+(`dronefly/3.5`, both hosts - `dronefly-bots/docs/hosts.md`, *After the cutover*), so the
+format is native across our fleet. A restore into stock Red would still ignore or reject
+the extra data, but nothing else runs 0.7 (Downloader installs are unsupported this
+series). Item (1) needs no fork patch and comes first either way.
 
 ### Standby: automate the decay (nightly refresh, weekly check_standby) and drill it
 
-**Recorded 2026-12-23 with the standby item; the align pass is done (see Done) but the
-automation is not.** The standby is aligned at the 0.7 set and `check_standby` passes all 49
+**Recorded 2026-12-23 with the standby item; the align pass is done, but the automation
+is not.** The standby is aligned at the 0.7 set and `check_standby` passes all 49
 checks (`dronefly-bots/docs/hosts.md`), but it is still refreshed by hand, so "ready" decays the moment production
 is redeployed.
 
-**What remains.** (1) The nightly refresh on the standby: the tool now exists - `dronefly`'s
-`setup.sh sync --from redbot@bgpc` (2026-12-27, see Done) replaces the hand-run `git fetch` +
+**What remains.** (1) The nightly refresh on the standby: the tool exists - `dronefly`'s
+`setup.sh sync --from redbot@bgpc` (2026-12-27) replaces the hand-run `git fetch` +
 `git checkout <primary sha>` + `uv sync --locked`; what is left is putting it in cron on the
 standby (safe - it runs nothing). (2) `bin/check_standby` on a schedule, weekly and in
 the release pass, so a gap is reported before it is needed; the checker exits non-zero, so it
@@ -192,8 +183,8 @@ My arithmetic, not the operator's reasoning: Dronefly's 71 servers plus SeedWasp
 SeedWasp would push the receiving bot past 100 servers, which is where verification
 matters, and past 10,000 users. Check that against Discord's rules before planning on it.
 
-Until then SeedWasp keeps running the same cogs as Dronefly from the same repos, and is in
-scope for the 0.7 cutover like Dronefly is. Note that SeedWasp is where new servers land, so
+Until then SeedWasp keeps running the same cogs as Dronefly from the same repos; it went
+through the 0.7 cutover with Dronefly on 2026-12-27. Note that SeedWasp is where new servers land, so
 it is the bot whose user count is allowed to move; watching it against 10,000 is the
 operator's call, made by hand.
 
@@ -427,293 +418,3 @@ phrase: "\"" words? "\""
 
 words: UNQUOTED_WORD (WS UNQUOTED_WORD)*
 ```
-
-## Done
-
-### Docs moved to the repos they describe
-
-**Done 2026-12-27.** The monorepo's `docs/tasks/` was a junk drawer - ops, a deployment
-record, an ops policy, design notes, planning, release comms - and the checklists and code
-docstrings already cited it from other repos. Now:
-
-- `dronefly-bots/docs/`: `hosts.md`, `third-party-cogs.md`, `history/cutover-0.7.md`,
-  `releases/0.7.md` - read with `check_standby` and the checklists that point at them.
-- `dronefly-core/docs/`: `core-writable-workspace.md`, `workspace-toml-schema.md` - beside
-  `query-notes.md`; the three docstrings that cited the schema note now say
-  `docs/workspace-toml-schema.md`, in the same repo.
-- `dronefly-monorepo/docs/backlog.md` stays (cross-repo planning has no other owner).
-- Unchanged: `.clinerules` (workspace-level), `dronefly`'s README/INSTALL/CONTRIBUTING,
-  the checklists, and `dronefly-bots/reports/` (history - quotes left alone).
-- Pointers updated in the same round: `checklists/failover.toml` (3),
-  `checklists/cogs.toml` (4), `dronefly-bots/README.md`, the three `dronefly-core`
-  docstrings, `dronefly/CONTRIBUTING.md`, `.clinerules` and this repo's README. Bare
-  `backlog.md` / `hosts.md` / etc. in the moved docs became repo-qualified
-  (`dronefly-monorepo/docs/backlog.md`, `dronefly-bots/docs/hosts.md`) rather than staying
-  ambiguous, and the stale `synrg/Red-DiscordBot` in `third-party-cogs.md` went with them.
-- Still separate: the wiki's Server owner guide into `dronefly-doc` (its `TODO: migrate`
-  stub), so the public docs stop being split between the wiki and Read the Docs.
-
-### `dronefly-monorepo` and the Red fork moved to `dronefly-garden`
-
-**Done 2026-12-27.** Both were transferred from `synrg` (`gh api -X POST
-repos/synrg/<repo>/transfer -f new_owner=dronefly-garden`): the monorepo is what production
-runs from and what `setup.sh` clones, and the fork is part of the bot's dependency chain
-(its aiohttp/filelock/Python pins), so neither is a developer-only artefact. The fork kept
-its parent (`Cog-Creators/Red-DiscordBot`) and its `dronefly/3.5` default branch, and
-Dependabot alerts stayed on. The old `synrg/...` URLs redirect, and those names are retired
-so nobody can reclaim them.
-
-Updated in the same round: `dronefly` `993b2bd` (`setup.sh` `MONOREPO_SLUG` / `FORK_SLUG`
-defaults and comment, `.github/workflows/tests.yml`, `CONTRIBUTING.md`);
-`dronefly-monorepo` (`.clinerules` - the "personal workspace" bullet, the release-rule
-clause about moving the material under the project, the fork slug -
-`.github/workflows/deps.yml`, the setup.sh Done entry's slug, and a new `README.md`: the
-repo had none); `dronefly-doc` `5a4df2e` (`.github/workflows/docs.yml`); `Red-DiscordBot`
-`c396ac1b` (`_fork_info.py`: `FORK_REPO`, which `,info` prints, and the docstring;
-`tests/core/test_fork_info.py` 11 passed).
-
-**Still to do, and it needs the `redbot` account** (no passwordless sudo from `synrg`; the
-host checkouts are `redbot`-owned on both hosts): point the origin URLs at the new
-repositories on `bgpc` **and** on the standby. `check_standby` compares origin strings
-between the hosts, so do both in one go:
-
-```
-sudo -u redbot git -C /home/redbot/dronefly-monorepo remote set-url origin https://github.com/dronefly-garden/dronefly-monorepo.git
-sudo -u redbot git -C /home/redbot/Red-DiscordBot remote set-url origin https://github.com/dronefly-garden/Red-DiscordBot.git
-```
-
-Until then both hosts still say `synrg/...` (which redirects) and `check_standby` passes
-because both are equally outdated. The dev workspace's remotes are updated.
-
-### `dronefly/setup.sh`: init/update/status/sync instead of a one-shot generator
-
-**Done 2026-12-27.** The old script only built a monorepo from nothing, and its generated
-root had gone stale (its `pyproject.toml` still pointed `pyinaturalist` at `main`, had a
-`starlette` override and no Red-fork source) - so running it in a real workspace would have
-written over tracked files. It is now a small subcommand script that treats the
-`dronefly-monorepo` checkout as the authority and clones it instead of generating it:
-
-- `init` (default) - clone `dronefly-garden/dronefly-monorepo` and whichever siblings are missing
-  (`dronefly-{core,discord,cli,miner,doc,bots}`, `Red-DiscordBot` from the fork branch
-  `dronefly/3.5`), then `uv sync --locked`, `pre-commit install` and per-checkout VS Code
-  settings (only where none exist, and never a file git tracks - `dronefly-miner` tracks
-  its own). `--monorepo DIR` adopts an existing monorepo (the developer's) as is;
-  `--no-hooks`, `--no-vscode`, `--dry-run` for the rest.
-- `update` - fast-forward every checkout in the workspace (`@{upstream}`, else
-  `origin/<branch>`), skipping dirty, detached or upstream-less ones, then re-sync the
-  venv; exits 1 if a repo is missing or will not fast-forward.
-- `status` - read-only: per-checkout branch/HEAD/dirty, plus venv Python and the
-  `Red-DiscordBot`/`aiohttp`/`filelock`/`discord.py`/`dronefly-*` versions - the same six
-  packages `bin/check_standby` compares.
-- `sync --from USER@HOST [--from-dir /home/redbot]` - read each checkout's branch and HEAD
-  on that host over ssh, clone or reset the local one to the same commit, then
-  `uv sync --locked`. This is `dronefly-bots/docs/hosts.md`'s "Making the standby ready" steps 1-2, so
-  "nightly refresh on the standby" (Parked) now has its tool; it refuses a commit that
-  exists only on the source host (the standby can only mirror what is pushed) and leaves
-  units, `red.env`, instance data and the miner DB alone.
-
-Five tests in `inatcog/tests/test_setup_sh.py`: help text, unknown option, `sync` without
-`--from`, adopting an existing monorepo without rewriting anything (with a stub `uv`), and
-refusing a non-monorepo directory. `CONTRIBUTING.md` has a "Getting set up" section and
-README links to it; `dronefly-bots/docs/hosts.md` points the standby steps at `setup.sh sync`. Not done: the
-cron entry on the standby, and `--from` has no default (the ssh target is not the same
-from every host).
-
-Same day (`dronefly 3f929b9`, `dronefly-doc 00f3ea4`): INSTALL.md was Downloader-only - it
-said nothing about running from a checkout, which is how the bots run and the only route
-that works for 0.7. It now has "Running from a checkout": `git clone` -> `./setup.sh` ->
-`uv run redbot-setup` / `uv run redbot <Instance>` from `dronefly-monorepo` -> `[p]addpath
-<p>/dronefly` + `[p]load inatcog` (and `ebirdcog`), the optional intents, `dronefly-miner
-build` for autocompletion, `./setup.sh update` + `[p]reload`, and the warning that
-`[p]addpath` only works in that virtualenv (the `dronefly-*` libs are not on PyPI; the 0.7
-code needs the fork's pins). README links to it from the Downloader status section;
-`dronefly-doc`'s "see the Installation instructions below" (which pointed at nothing) now
-links to INSTALL.md.
-
-Same day again (`dronefly c969d6a`): INSTALL.md's "Updating" gained *load, reload or
-restart* - `[p]reload inatcog` picks up changes inside `inatcog/` (Red unloads the
-extension and discord.py drops `inatcog.*` from `sys.modules`, verified in candidate
-discord.py 2.7.1 `_call_module_finalizers`), while `dronefly-core`/`-discord`/`-miner`,
-`Red-DiscordBot` or a venv dependency are editable installs that stay imported and need
-`[p]restart` - and *making `[p]restart` work*: code 26 needs a supervisor, so the launcher
-(`dronefly-bots/bin/run_dev_bot`, relaunches on 26, runs Red `--mentionable --dev`) or
-systemd (`red@.service` has `RestartForceExitStatus=26`), not a bare `uv run redbot`.
-CONTRIBUTING.md has the one-paragraph dev loop.
-
-### `inatcog` Downloader install: stated as unavailable, `legacy-0.6` branch to use
-
-**Done 2026-12-27** (`dronefly 7c26e9a`). `[p]cog install Dronefly inatcog` fails for
-two independent reasons, both checked with the command Red actually runs
-(`pip install -U -t <Downloader lib> <requirements>`, `repo_manager.py:130`):
-
-1. the 0.7 set pins `dronefly-discord==0.7.0.dev1` and `dronefly-miner>=0.7.0.dev1`;
-   PyPI's newest are `0.2.4.dev8` and `0.2.1.dev1` (and `dronefly-core` `0.5.4.dev8`
-   against the transitive `==0.7.0.dev1`). `[tool.uv.sources]` is invisible to pip.
-2. with the wheels supplied locally, resolution still fails: PyPI's only
-   `Red-DiscordBot>=3.5.26,<4` is 3.5.26, which pins `filelock==3.16.1` against our
-   `filelock>=4.3.2,<5`. The fork hides this (its pins are the lifted ones, and
-   `dep_health.py divergence` reads the fork).
-
-Not pre-release handling: pip allows a pre-release when the specifier names one
-(`SpecifierSet(">=1.0.0.dev3").prereleases` is True), and `pyinaturalist 1.0.0.dev3` on
-PyPI is the same code as the `0336b09` snapshot the root lock tests (wheel diffed
-against `../pyinaturalist`).
-
-- `README.md` and `INSTALL.md` (dronefly) state the limitation, the reason, and the
-  plan: Downloader installs return with Red 3.6, whose pins (aiohttp 3.14.5, filelock
-  4.5.1) are the ones we require, once the 0.7 libraries are published. `ebirdcog` is
-  unaffected - its only requirement is `ebird-api`.
-- New `legacy-0.6` branch at `0.6.dev3` (`560516f`), the last revision whose
-  requirements resolve from PyPI. Not `0.6.dev4` (`7779b72`): it lifts
-  `Red-DiscordBot` to `>=3.5.26,<3.6`, which is exactly the conflict. That branch
-  resolves by pip backtracking Red to **3.5.24** (3.5.25 added the `filelock==3.16.1`
-  pin on 2026-12-11, after our floor went in on 2026-12-01), so the install pulls an
-  extra inert copy of Red into `Downloader/lib` - documented as a caveat.
-- `.github/workflows/legacy-install.yml` (dronefly) resolves that branch's requirements
-  the way the Downloader does, weekly, so the docs' claim stays true if PyPI moves.
-- Red-Index entry: PR [Cog-Creators/Red-Index#204](https://github.com/Cog-Creators/Red-Index/pull/204)
-  opened 2026-12-27 on `synrg/Red-Index` branch `dronefly-garden-legacy-0.6`, **merged the
-  same day by Jackenmen** (merge commit `3f99615`). It changes the one `dronefly` line in
-  `repositories.yaml` from `https://github.com/synrg/dronefly` to
-  `https://github.com/dronefly-garden/dronefly@legacy-0.6` - the stale pre-org-move URL
-  and the branch pin in one edit, as Jack (Red) directed. `@branch` is the form
-  `repositories-example.yaml` documents and `parser.py` implements (`get_name` strips it,
-  the clone uses `--branch`), so the index name stays `dronefly` and `rx_branch` becomes
-  `legacy-0.6`. The regenerated `index/1-min.json` already carries it: key
-  `https://github.com/dronefly-garden/dronefly@legacy-0.6`, `rx_category: approved`,
-  `rx_branch: legacy-0.6`, cogs `ebirdcog` + `inatcog` with the 0.6 requirement list.
-  Side effect: the entry's `ebirdcog` is the 0.6 one (also installable, but not the 0.7
-  rewrite). Drop the `@` when 0.7 installs from main.
-- Follow-up same day (`legacy-0.6` `95e9ca2`): the branch's `info.json` gained
-  `optional_privileged_intents` (`members` for membership status in user lists,
-  `message_content` for the `autoobs`/`dot_taxon` listeners) and
-  `required_privileged_intents: {}`, and its `end_user_data_statement` now discloses both.
-  0.6 predates the keys, so the Index and `[p]cog info` listed no intents at all even
-  though the code had always used them optionally. `min_bot_version` stays 3.5.24: 3.5.24's
-  `update_mixin` reads only the keys it knows, so these are ignored there. The release
-  that added the keys is **3.5.25** (#6829), not 3.5.26 - `git tag --contains 7a0bafd5`
-  and the 3.5.25 changelog both say so.
-
-### Standby host aligned with the monorepo layout (0.7 cutover)
-
-**Done 2026-12-27** (`dronefly-bots/docs/history/cutover-0.7.md` §6; `dronefly-bots/docs/hosts.md` *After the cutover*). The standby
-`atutuwej.wrweo.ca` had drifted to a legacy single-repo checkout (dronefly 0.5.3, Red 3.5.24
-in a pyenv env) with `red@.service` disabled and pointed at that pyenv interpreter. As
-`redbot`/root on the standby: `uv` installed; the eight repos cloned at `v0.7.0.dev1` and
-later updated to `main` alongside production; `uv sync --locked` on pyenv's `3.11.10`; the
-primary's `red@.service` + `red.env` installed; the four `red@<Bot>.service` instance units
-enabled (not started - `systemctl enable red@.service` alone enables no instance, so
-`check_standby` now checks each one); the legacy user unit, pyenv `red-3.5` and `python3.9`
-shims retired; practice data restored. `check_standby` went 11/28 -> 28/21 -> 40/9 -> 46/3 ->
-48/1 -> **49 passed, 0 failed**. Two checker gaps were closed on the way: per-instance
-enablement, and origins compared without a trailing `.git`. The decay automation, the
-failover drill and the script housekeeping remain in the Parked item above.
-
-### `inatcog/info.json` requirements mirrored from the bot pyproject
-
-**Done 2026-12-27**, in the 0.7 merge. Red installs a cog's requirements from
-`info.json`, so a pin updated only in the bot's `pyproject.toml` never reaches users; the
-file had drifted to `filelock>=3.13.3` against `>=4.3.2,<5` and `Red-DiscordBot<3.6`
-against `<4`. `scripts/update_dev_deps.py` now generates the list from
-`BASE_DEPS["dronefly"]` (minus `ebird-api`, which is ebirdcog's own
-`ebirdcog/info.json`), and `inatcog/tests/test_info_json.py` fails if a requirement is not
-one the pyproject declares. Downloader installs remain unsupported this series (nothing is
-published to PyPI), so this was about keeping the rule true rather than fixing a user bug.
-
-### `dronefly-cli` CI could not resolve its `dronefly-core` path source
-
-**Done 2026-12-27.** The workflow checked the repo out on its own, so the first time `main`
-carried the `dronefly-core==0.7.0.dev1` pin and the `../dronefly-core` path source CI went
-red on every Python in the matrix (`Distribution not found`). It now checks
-`dronefly-garden/dronefly-core` out as a sibling, as `dronefly-discord` does. The sibling
-checkout rule was already in `.clinerules`; the cli workflow had simply never been updated
-to follow it.
-
-### `dronefly-doc`: lock refreshed, Python range widened (was: frozen lock)
-
-**Done 2026-12-27** (`dronefly-doc ce5ec8d`, `8ac235c`), when Dependabot alerts were turned on
-across the repos. The frozen lock pinned the bot at `git@main` rev `3766bf0` (0.5 era) with
-aiohttp 3.9.5, filelock 3.32.7, virtualenv 21.14.1 etc. It now takes the bot from the sibling
-checkout (`../dronefly`, path source) - the bot's own `../Red-DiscordBot` /
-`../dronefly-discord` / `../dronefly-miner` path sources don't resolve from a git dependency -
-and its CI checks the siblings out next to it (`docs.yml`, like `dronefly-cli`). also:
-`requires-python >=3.11.5,<3.15` with CI 3.11-3.14; `pip` added to the dev group (redbot
-imports it); the standard floors; and a uv `override-dependencies` for docutils (Sphinx 9.0.4
-caps it at <0.23; Sphinx 9.2 needs Python 3.13). Docs build green, Dependabot alerts 0.
-
-### Backup path bug: misfiled tarballs and a three-day-stale mirror
-
-**Done 2026-12-23.** `bin/backup_redbot` passed a *relative* destination to `redbot-setup`,
-but `uv run --directory` chdirs to the monorepo first, so tarballs from 2026-12-21..23 were
-written to `dronefly-monorepo/backups/redbot` while the following rsync (cwd `$HOME`)
-republished the frozen 2026-12-20 set to both mirrors - with every step exiting 0.
-
-Repaired on `bgpc` as `redbot`: the 16 misfiled tarballs were adopted, the monorepo
-`backups/` directory removed, the fixed script installed (`39e4500…`), and one run published
-a coherent set - 3,292 tarballs on the primary and on the standby, newest per bot
-`2026-12-23T13-38`. `bin/check_standby` went from 7 to 11 passing checks.
-
-The script now also **refuses to publish a stale mirror** (no tarball newer than an hour =>
-skip both rsyncs, exit non-zero), because exit codes alone proved insufficient.
-
-**Follow-up, done 2026-12-23:** `dronefly-bots` pushed, `~/dronefly-bots` on `bgpc`
-fast-forwarded to `43e00e7`, and `~/bin/{backup,restore}_redbot` symlinked into the checkout
-(the old copy kept as `~/bin/backup_redbot.pre-symlink`). `git pull` is now the only
-deployment step for those scripts - details in `dronefly-bots/docs/hosts.md`.
-
-### inatcog end user data statement: disclose the optional privileged intents
-
-**Done 2026-12-23**, via Red 3.5's `optional_privileged_intents` /
-`required_privileged_intents` metadata.
-
-**Why it mattered.** Red shows a cog's `end_user_data_statement` via `,mydata` (in the
-`,mydata 3rdparty` attachment) and in the cog info - it is the disclosure users actually
-see, and it is separate from `PRIVACY-POLICY.md`, which already named both intents
-(Message content line 23, Guild Members line 25). The in-cog statement did not, so it
-lagged the policy:
-
-- **Guild Members** - membership list maintenance: whether each Discord user recorded in
-  Dronefly's config is (still) a member of the guild, and their status in the list.
-- **Message Content** - listener features: `autoobs` and `dot_taxon` read message text to
-  spot iNaturalist links and taxa.
-
-**What shipped.** The two `info.json` keys plus the extended statement
-(`optional_privileged_intents` with an empty `required_privileged_intents`, because Red's
-schema makes the second mandatory once the first is present), `inatcog/intents.py` for the
-warnings, and the disclosure in the feature help. Tests: `test_info_json.py` runs the
-declaration through Red's own `ensure_privileged_intents`; `test_intents.py` covers the
-notice wording, the startup logging and the help notes.
-
-**Degradation (as shipped).** They degrade rather than gate: `inatcog/intents.py` logs one
-warning per missing intent after startup, appends the same explanation to the setting/status
-output of the affected features (autoobs, dot_taxon, `[p]user list`), and the feature help
-says so. Settings are never refused.
-
-**`[p]user list` without Guild Members is deliberate, not a gap (decided 2026-12-24).** The
-list exists as a member-wide review, and `:wave:` is only useful there because it means "has
-left the server": that makes the record actionable (drop a never-active joiner who left; weigh a
-long-time member's departure). Without the intent `guild.get_member()` finds nobody, so *every*
-line would claim a departure - an arbitrary-state signal, worse than none. So the list omits
-what it cannot know: no `:wave:` (`MembershipReporter(members_intent=False)`, passed by the cog
-from `bot.intents.members`) and no mention (a convenience only, since the id is printed). The
-id and iNat user are still all there, which is everything the review needs except "is a
-member". A reviewer can check one person by pasting the id into the Discord client search
-box: that lists messages from or mentioning them, and opening one and their profile shows
-whether they are in the server. We deliberately do **not** advertise this in bot messages, nor
-fall back to `guild.fetch_member()` per user (an API call each, unverified without the intent).
-Covered by `dronefly-discord/tests/members_test.py` and the `degraded.user-list` step.
-
-**Live coverage.** `dronefly-bots/checklists/intents.toml`. CuckooBee cannot have those
-intents (it historically crossed the 10,000-user line through Red's support server, which
-triggered Discord's privileged-intent review, and we deliberately never applied), which makes it the permanent way to exercise a gateway that
-never delivers message text and a partial member cache. Apis is the small instance that has
-them, and covers the enabled half - see the Parked item above for keeping that true between
-releases.
-
-**Still manual.** The `,mydata 3rdparty` rendering and the gateway-level absent-intent
-behaviour - `dronefly-bots/checklists/intents.toml`.
-
-**Care (standing instruction).** They are only "optional" while the cog really degrades
-gracefully: without Message Content the listeners do not fire, and without Guild Members
-membership status is unavailable. Do not add hard checks.
-
