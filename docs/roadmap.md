@@ -171,17 +171,19 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
    (so: no live final release of `dronefly-cli`), and
    `uvx --prerelease=allow --from dronefly-cli dronefly --help` must run.
 7. **pax sdists** - PyPI warned on `dronefly_miner-0.7.0.dev1` (2026-12-28) that
-   its sdist has GNU-style tar headers, and says it will require the pax format
-   for all new sdists (warehouse#21012 is open with a promised warning and
-   deprecation period; uploads already on PyPI stay as they are). `uv_build`
-   before 0.14.0 writes GNU headers (`ustar  \0`; `dronefly-core` and
-   `dronefly-discord` too), and uv/uv_build 0.14.0 (2026-12-17) switched to pax
-   (`ustar\0` + `00`, via `tar-codec`). Before the next publish: upgrade the
-   host's `uv` to `>=0.14.0` and raise the `[build-system]` pin in
-   `dronefly-core`, `dronefly-discord` and `dronefly-miner` from
-   `uv_build>=0.11.21,<0.12.0` to `uv_build>=0.14.0,<0.15` (`dronefly-cli`'s
-   hatchling is already pax). Check a freshly built sdist's magic at offset 257
-   before uploading. The uv upgrade also brings 0.14's breaking changes
+   its sdist has GNU-style tar headers, and will require the pax format for all
+   new sdists (warehouse#21012 is open with a promised warning and deprecation
+   period; uploads already on PyPI stay as they are). `uv_build` before 0.14.0
+   wrote GNU headers (`ustar  \0`; `dronefly-core` and `dronefly-discord` too),
+   and uv/uv_build 0.14.0 (2026-12-17) writes pax (`ustar\0` + `00`, via
+   `tar-codec`). **Done 2026-12-28, ahead of the next publish:** `uv` 0.14.0 is
+   installed in all four environments, and `dronefly-core`, `dronefly-discord`,
+   `dronefly-miner` and `dronefly` pin `uv_build>=0.14.0,<0.15`. The pin matters
+   as much as the uv upgrade: with the old range uv 0.14 falls back to PEP 517
+   and the old `uv_build` and still writes GNU headers. (`dronefly-cli`'s
+   hatchling was already pax.) Fresh sdists from all three libraries now carry
+   the pax magic; `0.7.0.dev1`/`.dev2` stay GNU on PyPI, and the next publish is
+   the first pax set. The uv upgrade also brought 0.14's breaking changes
    (content-addressed cache, system certificates on macOS/Windows).
 
 ## Decisions log
@@ -207,3 +209,8 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
   bare install resolves the dev series. Yanking them first did not work: pip
   counts a yanked final as "a final exists" for the PEP 440 rule, finds nothing,
   and fails. The releases were unused and the deletion is permanent.
+- **2026-12-28 - take the pax sdist fix now, hold the upload.** The uv upgrade on
+  all four environments and the `uv_build` pin bump go in straight away, but
+  `0.7.0.dev2` is already uploaded and PyPI leaves existing sdists in place, so
+  there is no build-metadata-only devN: the next publish in the series is the
+  first pax set.
