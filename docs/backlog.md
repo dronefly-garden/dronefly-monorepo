@@ -14,7 +14,7 @@ removed them) is the record.
 plan we publish is "back with Red 3.6". Two things have to be true, and
 neither is the pre-release dependencies we used to assume:
 
-1. ~~**The 0.7 libraries are published.**~~ **Done 2026-12-28:** `0.7.0.dev1` is on
+1. ~~**The 0.7 libraries are published.**~~ **Done 2026-12-28:** `0.7.0.dev2` is on
    PyPI for `dronefly-core`, `dronefly-discord`, `dronefly-cli` and `dronefly-miner`
    (the metadata gaps were closed first - see `docs/roadmap.md`, *The publish pass*).
    `inatcog/info.json`'s pins now resolve.

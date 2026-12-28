@@ -8,20 +8,23 @@ taken so the next person does not relitigate it; small parked items stay in
 
 - Production (Dronefly and SeedWasp) and the standby run the 0.7 set since the
   cutover on 2026-12-27 (`dronefly-bots/docs/history/cutover-0.7.md`).
-- **`0.7.0.dev1` is published to PyPI** (2026-12-28) for the four libraries:
-  `dronefly-core`, `dronefly-discord`, `dronefly-cli`, `dronefly-miner`. `dronefly`
-  (the bot and its cogs) is not a PyPI package (`[tool.uv] package = false`) and
-  `dronefly-doc` is not published; neither is needed for an install.
-- The `v0.7.0.dev1` tags were advanced to the publish commits and force-pushed, so
-  tag == published artifact apart from doc/README text.
+- **`0.7.0.dev2` is the published set** (PyPI, 2026-12-28) for the four libraries:
+  `dronefly-core`, `dronefly-discord`, `dronefly-cli`, `dronefly-miner`; `0.7.0.dev1`
+  was the first publish, earlier the same day. **Production and the standby stay on
+  `0.7.0.dev1`**: dev2 changes no bot behaviour, it carries the corrected READMEs
+  and metadata (the `.dev1` PyPI pages still called the 0.7 code "unreleased" and
+  gave the `uvx` line without `--prerelease=allow`). `dronefly` (the bot and its
+  cogs) is not a PyPI package (`[tool.uv] package = false`) and `dronefly-doc` is
+  not published; neither is needed for an install.
+- The `v0.7.0.dev1` tags were advanced to the publish commits and force-pushed so
+  tag == published artifact; `v0.7.0.dev2` marks the second publish.
 - **A plain install of the CLI lands on the 0.7 set** (2026-12-28): the pre-0.7
   stable releases of `dronefly-cli` were deleted from PyPI, so
   `pip install dronefly-cli` and `uv pip install dronefly-cli` resolve
-  `0.7.0.dev1` (and `dronefly-core==0.7.0.dev1` through its exact pin) with no
-  flags. `uvx --from dronefly-cli dronefly` still needs `--prerelease=allow`:
-  uv's default policy refuses a *transitive* pre-release pin
-  (`dronefly-core==0.7.0.dev1`), which pip accepts. See *The `dronefly-cli`
-  install* below.
+  the current dev version (and `dronefly-core` at the same version through its
+  exact pin) with no flags. `uvx --from dronefly-cli dronefly` still needs
+  `--prerelease=allow`: uv's default policy refuses a *transitive* pre-release pin,
+  which pip accepts. See *The `dronefly-cli` install* below.
 - **A Downloader install still does not work**, and publishing did not change
   that: Red 3.5.26 pins `filelock==3.16.1` against our `>=4.3.2,<5`. That is the
   remaining half of the parked *Restore `inatcog`'s Red Downloader install* item
@@ -45,8 +48,8 @@ final release to prefer.
   finals left, both tools fall back to the highest pre-release: verified with a
   throwaway local index holding only `1.0.0.dev1`, then against PyPI -
   `pip install dronefly-cli` in a clean venv, and `uv pip install`, both give
-  `dronefly-cli 0.7.0.dev1` + `dronefly-core 0.7.0.dev1`, and `dronefly --help`
-  runs.
+  `dronefly-cli 0.7.0.dev1` + `dronefly-core 0.7.0.dev1` (now `.dev2`), and
+  `dronefly --help` runs.
 - **`uvx` still needs `--prerelease=allow`**, and so does `uv pip compile`; that
   is a uv policy difference about the transitive pre-release pin, not something
   the published metadata can fix. The README documents it.
@@ -155,8 +158,9 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
    `uv publish --check-url https://pypi.org/simple` (idempotent on a re-run).
 5. **Verify from the index**, in a throwaway venv with a *fresh uv cache* (uv's
    index cache lagged the upload by minutes and reported "no version"):
-   `uv pip install --prerelease=allow 'dronefly-cli==0.7.0.dev1'
-   'dronefly-miner==0.7.0.dev1' 'dronefly-discord==0.7.0.dev1'`, then
+   `uv pip install --prerelease=allow 'dronefly-cli==0.7.0.dev2'
+   'dronefly-miner==0.7.0.dev2' 'dronefly-discord==0.7.0.dev2'` (substitute the
+   devN being published), then
    `dronefly --help`, `dronefly-miner --help`, an import of `dronefly.core` /
    `.discord` / `.miner`, and a check that each distribution carries its
    Project-URLs and licence. Finally move the `vX.Y.Z.devN` tags to the publish
@@ -173,6 +177,12 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
   published (production ran it from a monorepo checkout), so the never-published
   rule applies, and the tag, the deployed refs, the release note and the
   checklists all already say `0.7.0.dev1`.
+- **2026-12-28 - re-publish the set as `0.7.0.dev2`.** A release's PyPI description
+  is fixed at upload, and `.dev1`'s still called the 0.7 code "unreleased" and gave
+  the `uvx` line without `--prerelease=allow`, which is the wrong first impression
+  for the one package meant to be tried out. First real bump of the series
+  (`.dev1` was published); production and the standby stay on `.dev1`, since
+  nothing in `.dev2` changes the bot.
 - **2026-12-28 - 0.7's audience is collaborators and early adopters**, so the
   series is quality-only and the release note leads with caveats.
 - **2026-12-28 - 0.7.0 may depend on upstream prereleases**, provided the caveat

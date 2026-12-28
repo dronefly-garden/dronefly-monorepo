@@ -340,7 +340,7 @@
   the same round or the next run re-pins the old series and drops any dependency it does not know.
 - Bumping means: every component version, every pin, `inatcog/info.json`, `BASE_DEPS`, then
   `uv lock` in each member repo **and** at the monorepo root, then `uv lock --check` everywhere.
-- **Publishing (first done 2026-12-28 with `0.7.0.dev1`, which is now on PyPI):** the four
+- **Publishing (first done 2026-12-28 with `0.7.0.dev1`; `0.7.0.dev2` is the current release):** the four
   libraries go out with `uv publish` in dependency order (`dronefly-core` first - discord and
   cli pin it exactly); `dronefly` and `dronefly-doc` are not PyPI packages. A published
   `devN` **is** bumped from then on. `docs/roadmap.md` *The publish pass* holds the checklist
