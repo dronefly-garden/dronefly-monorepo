@@ -14,15 +14,47 @@ taken so the next person does not relitigate it; small parked items stay in
   `dronefly-doc` is not published; neither is needed for an install.
 - The `v0.7.0.dev1` tags were advanced to the publish commits and force-pushed, so
   tag == published artifact apart from doc/README text.
-- **A bare install still gets the old stable set**: `pip install dronefly-cli`
-  resolves 0.3.1 today because pip skips prereleases. A dev version needs `--pre`
-  (uv: `--prerelease=allow`) or the exact pin. So "PyPI looks stale" is answered
-  for the dev audience now, and for everyone at 0.7.0.
+- **A plain install of the CLI lands on the 0.7 set** (2026-12-28): the pre-0.7
+  stable releases of `dronefly-cli` were deleted from PyPI, so
+  `pip install dronefly-cli` and `uv pip install dronefly-cli` resolve
+  `0.7.0.dev1` (and `dronefly-core==0.7.0.dev1` through its exact pin) with no
+  flags. `uvx --from dronefly-cli dronefly` still needs `--prerelease=allow`:
+  uv's default policy refuses a *transitive* pre-release pin
+  (`dronefly-core==0.7.0.dev1`), which pip accepts. See *The `dronefly-cli`
+  install* below.
 - **A Downloader install still does not work**, and publishing did not change
   that: Red 3.5.26 pins `filelock==3.16.1` against our `>=4.3.2,<5`. That is the
   remaining half of the parked *Restore `inatcog`'s Red Downloader install* item
   and it waits on Red 3.6. Publishing cleared its other half (the pinned
   `dronefly-*` requirements now resolve from PyPI).
+
+### The `dronefly-cli` install: the showcase path (2026-12-28)
+
+The operator's reason for publishing dev builds is that `pip install dronefly-cli`
+is the cheapest way to show people what the project is doing without them running
+a bot. Plain pip skips pre-releases, so the showcase only works if there is no
+final release to prefer.
+
+- **Yanking the pre-0.7 finals is not enough.** PEP 440 says "use a pre-release
+  only when no final release exists", and pip applies that rule *before*
+  discarding yanked files: with `0.2.2`-`0.3.1` yanked, pip kept the 16 final
+  files, dropped the 10 pre-release files, then discarded the finals as yanked -
+  `No matching distribution found`. uv is stricter: `all versions of dronefly-cli
+  were yanked ... try: --prerelease=allow`.
+- **So the finals were deleted** (`0.2.2`-`0.3.1`, permanent, 2026-12-28). With no
+  finals left, both tools fall back to the highest pre-release: verified with a
+  throwaway local index holding only `1.0.0.dev1`, then against PyPI -
+  `pip install dronefly-cli` in a clean venv, and `uv pip install`, both give
+  `dronefly-cli 0.7.0.dev1` + `dronefly-core 0.7.0.dev1`, and `dronefly --help`
+  runs.
+- **`uvx` still needs `--prerelease=allow`**, and so does `uv pip compile`; that
+  is a uv policy difference about the transitive pre-release pin, not something
+  the published metadata can fix. The README documents it.
+- **Rule for future releases:** while `dronefly-cli` is on a dev series it must
+  have **no live final releases**, or a bare install silently goes back to a
+  final. Publishing the 0.7.0 final ends the special case (a final wins by
+  itself), and a later `0.8.0.devN` needs the same treatment - decide then
+  whether to delete the 0.7.x finals or to point the README at `--pre`.
 
 ## The 0.7 series
 
@@ -129,6 +161,11 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
    `.discord` / `.miner`, and a check that each distribution carries its
    Project-URLs and licence. Finally move the `vX.Y.Z.devN` tags to the publish
    commits and push.
+6. **Check the bare install** - the showcase path from *The `dronefly-cli`
+   install*: in a clean venv, `pip install --dry-run dronefly-cli` and
+   `uv pip install dronefly-cli` must resolve the dev version with **no flags**
+   (so: no live final release of `dronefly-cli`), and
+   `uvx --prerelease=allow --from dronefly-cli dronefly --help` must run.
 
 ## Decisions log
 
@@ -143,3 +180,7 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
 - **2026-12-28 - 0.7 → 0.8 cut-off at 2027-01-31.**
 - **2026-12-28 - a CLI GUI (and any user-facing CLI work) is 0.8 or later**; 0.7
   may still improve the CLI as a developer tool.
+- **2026-12-28 - delete `dronefly-cli`'s pre-0.7 finals** (`0.2.2`-`0.3.1`) so a
+  bare install resolves the dev series. Yanking them first did not work: pip
+  counts a yanked final as "a final exists" for the PEP 440 rule, finds nothing,
+  and fails. The releases were unused and the deletion is permanent.

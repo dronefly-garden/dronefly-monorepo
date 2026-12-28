@@ -347,6 +347,12 @@
   that the first pass had to fix - `[project.urls]`, `project.license-files` (uv_build does
   not glob `LICENSE`), direct imports declared, no `git+` deps, tests out of the cli wheel -
   plus the "verify from the index with a fresh uv cache" step and the tag move.
+- **The CLI's bare install is the showcase path:** `dronefly-cli`'s pre-0.7 finals were
+  deleted (2026-12-28) so `pip install dronefly-cli` resolves the dev build. A bare install
+  only lands on a dev build while the CLI has **no live final release** - yanking them is not
+  enough (pip counts a yanked final as "a final exists" and then fails). `uvx` needs
+  `--prerelease=allow`; `pip install` and `uv pip install` do not. See `docs/roadmap.md`
+  *The `dronefly-cli` install*.
 - A new dev version does not exist on PyPI yet, so the bot resolves `dronefly-discord` and
   `dronefly-miner` from sibling checkouts via `[tool.uv.sources]`. pip - and therefore Red's cog
   installer - ignores that table and installs the pinned versions from PyPI, so end users and CI
