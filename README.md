@@ -22,8 +22,8 @@ one virtualenv in `.venv`:
 
 From a `dronefly` checkout, `./setup.sh` clones this repository and whichever siblings are
 missing, syncs `dronefly-monorepo/.venv` with `uv sync --locked`, and installs the git hooks.
-It is also the workspace's command runner: `test`, `lint`, `check`, `run`, `shell` and the
-`status`/`update`/`sync` set (`./setup.sh help`).
+It is also the workspace's command runner: `test`, `lint`, `check`, `run`, `cli`, `shell` and
+the `status`/`update`/`sync` set (`./setup.sh help`).
 [CONTRIBUTING.md](https://github.com/dronefly-garden/dronefly/blob/main/CONTRIBUTING.md) has
 the workspace layout and the dev loop,
 [INSTALL.md](https://github.com/dronefly-garden/dronefly/blob/main/INSTALL.md) has running a
