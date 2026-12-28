@@ -84,11 +84,17 @@
   `dronefly-core`, `dronefly-discord`, `dronefly-miner`, `dronefly-cli`) are installed editable, so
   `dronefly.core` / `dronefly.discord` / `dronefly.miner` are one implicit namespace package stitched
   together from three repos. Never add a `dronefly/__init__.py` in a member repo.
-- Work from the monorepo root. Do not create per-repo `.venv`s or activate an env manually.
+- Work from the monorepo root. Do not create per-repo `.venv`s: `../dronefly/setup.sh shell`
+  activates the shared env with `UV_NO_PROJECT=1`, so plain `uv run` works after `cd` into any
+  checkout without making one (`setup.sh test|run|lint|check` cover the routine commands).
 
 ## uv, always
 - Run everything through uv: `uv run pytest`, `uv run python ...`, `uv run dronefly-miner build`.
   Never `python -m ...`, `pip install`, `poetry`, or `conda`.
+- Routine workspace commands go through `dronefly/setup.sh`: `test [REPO...]` (each repo's suite
+  in the shared venv), `run REPO CMD...`, `lint`, `check` (every lock + dep health), `shell`,
+  plus `status`/`update`/`sync`/`init`. It lives in the `dronefly` checkout and resolves the
+  monorepo from its own location (or `--monorepo`), so it runs from any directory.
 - `uv sync` to materialize the env, `uv add` / `uv remove` to change deps, `uv lock` after any
   `pyproject.toml` change. Never hand-edit `uv.lock`.
 - Declare dependencies in the `pyproject.toml` of the repo that owns the code (`[dependency-groups] dev`,
@@ -133,17 +139,19 @@
   - `dronefly-monorepo/docs/backlog.md` - small parked items across all repos.
   - `dronefly-doc` - the public documentation site (Read the Docs).
   Update them in the same change as the code.
-- The monorepo `.venv` is the only environment: the stale per-repo `.venv` directories were
-  removed at the 0.7 close-out. The per-repo `uv.lock` files are real (each member owns one).
+- The monorepo `.venv` is the only environment: the last per-repo `.venv` directories were
+  removed 2026-12-28. The per-repo `uv.lock` files are real (each member owns one) and
+  `setup.sh check` runs `uv lock --check` in every repo.
 
 ## Running suites (one repo at a time)
 - Every repo ships a top-level `tests/` package, so one pytest run spanning repos fails with
-  `ModuleNotFoundError: No module named 'tests.<module>'`. Run each repo from its own directory:
-  - `cd ../dronefly-core && uv run --project ../dronefly-monorepo pytest -q` (189 tests)
-  - `cd ../dronefly-discord && uv run --project ../dronefly-monorepo pytest -q` (50)
-  - `cd ../dronefly && uv run --project ../dronefly-monorepo pytest -q` (114)
-  - `cd ../dronefly-cli && uv run --project ../dronefly-monorepo pytest -q` (15)
-  - `cd ../dronefly-miner && uv run --project ../dronefly-monorepo pytest -q` (1)
+  `ModuleNotFoundError: No module named 'tests.<module>'`. Run each suite from its own checkout:
+  - `cd ../dronefly && ./setup.sh test` - all five, or name one: `./setup.sh test core`
+  - suites today: `dronefly-core` 189, `dronefly-discord` 50, `dronefly` 128,
+    `dronefly-cli` 15, `dronefly-miner` 1
+  - the underlying command is `cd ../<repo> && uv run --project ../dronefly-monorepo pytest -q`
+    (or `../dronefly/setup.sh run <repo> pytest -q ...`); `setup.sh shell` makes plain
+    `uv run pytest` work after `cd`
 - Prove a regression test guards a bug: `git stash push -- <fixed file>`, run the new test (expect
   failure), then `git stash pop`.
 - CI lives in each repo's `.github/workflows/` (`tests.yml`, or `docs.yml` in `dronefly-doc`) on
@@ -249,15 +257,18 @@
   unreleased `0.7.0.devN` pins resolved from sibling checkouts. Run from a monorepo checkout.
 
 ## Pre-commit (it runs on commit — do not skip it)
-- Hooks are installed in every repo's `.git/hooks/pre-commit` and run on `git commit`. They pass on a
-  clean tree; **do not use `git commit --no-verify`** — skipping the hooks is what let CRLF and lint
-  drift back in before. If a hook fails, fix the cause and commit again.
+- Hooks are installed in every code repo's `.git/hooks/pre-commit` (the six with a
+  `.pre-commit-config.yaml`; `dronefly-monorepo`, `dronefly-bots` and the Red fork carry none)
+  and run on `git commit`. They pass on a clean tree; **do not use `git commit --no-verify`** —
+  skipping the hooks is what let CRLF and lint drift back in before. If a hook fails, fix the
+  cause and commit again.
 - The hooks exec a uv-cached interpreter directly (`INSTALL_PYTHON` in `.git/hooks/pre-commit`), so
   they work even though they bypass `~/.local/bin/pre-commit`. `pre-commit` itself is installed with
   `uv tool install pre-commit`; if the hook ever reports a missing interpreter (e.g. after
   `uv cache prune`), re-run `pre-commit install` in that repo.
-- Run hooks manually with `pre-commit run --files <changed files>` (or `--all-files`). Every repo's
-  tree is clean under `--all-files`; keep it that way.
+- Run hooks manually with `pre-commit run --files <changed files>` (or `--all-files`), or
+  `../dronefly/setup.sh lint [REPO...]` across the set. Every code repo's tree is clean under
+  `--all-files`; keep it that way.
 - Hooks: merge-conflict, debug-statements, **mixed-line-ending (`--fix=lf`)**, flake8, black, bandit.
   black uses its default 88 columns even though flake8 allows 100.
 
