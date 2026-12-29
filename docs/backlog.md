@@ -430,6 +430,10 @@ audited for the same "just enough" standard as the docstrings.
 
 **Recorded 2026-12-27**, from `cogs.toml` step `stats.action` (the eighth step) walked on Apis.
 
+**See also:** `docs/reaction-menus.md` - the reaction menus themselves are parked for
+retirement (0.7.1 or 0.7.2). If that lands first, this entry is obsolete rather than
+something to fix.
+
 **What was seen.** `a.taxon <taxon>` -> press a taxonomy/self/user/home/place reaction button ->
 `a.cmd session` shows no `react …` row. Pressing the same button on Dronefly does not move its
 counter either, so this is **not a regression of the 0.7 fork/Red rebase** and it did not block
@@ -516,7 +520,8 @@ command usage - but it should stop being the only place our own numbers live.
 - **Relationship to `commandstats`.** It stays installed for third-party command usage counts;
   whether the `inatcog` -> `commandstats` bridge stays for its command counts or is dropped in
   favour of our own counters is an open question - the reaction branches that today only feed
-  it are the first candidates to move.
+  it are the first candidates to move (and the reaction menus themselves are parked for
+  retirement - see `docs/reaction-menus.md`).
 
 **Where it points.** `dronefly-bots/docs/third-party-cogs.md`'s inventory already has `commandstats` as
 **inline - collect our own command stats**; this item is that work made concrete. Note also that

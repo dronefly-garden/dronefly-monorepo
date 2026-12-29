@@ -53,5 +53,7 @@ and under systemd with `dronefly-bots/systemd/red@.service`. `dronefly-bots/READ
   workspace database invariants.
 - `scripts/dep_health.py`, `deps-allowlist.toml` - the dependency checks that run in CI
   (`.github/workflows/deps.yml`).
-- `docs/backlog.md` - small parked items across the repos. Design notes live with the code
-  (`dronefly-core/docs/`), and operations notes with the runbooks (`dronefly-bots/docs/`).
+- `docs/backlog.md` - small parked items across the repos. Bigger efforts get their own
+  file here: `docs/reaction-menus.md` (retiring the reaction-based menus, parked for
+  0.7.1 or 0.7.2). Design notes live with the code (`dronefly-core/docs/`), and
+  operations notes with the runbooks (`dronefly-bots/docs/`).
