@@ -316,6 +316,12 @@
   `DiscordBaseMenu`'s 60s (`EmbedMenu`). Never pass `timeout=0` or `None`: in discord.py `0` is
   falsy (no timeout at all), and views are not dropped on message delete or restart, so an
   infinite menu leaks its view, context and cached data for the life of the process.
+- Reaction-interaction cache: parsed `INatEmbed`s live in `cog.interactions`, keyed by
+  `interaction_key` (`guild-channel-message`, or `channel-message` in DMs), and are persisted to
+  the `message_interactions` table through `WorkspaceConfig`/`WorkspaceController` so they
+  survive a cog reload (`inatcog._load_interactions` restores them and prunes rows unused for 14
+  days; `INatEmbeds.save_interaction` writes on create/update; `on_raw_message_delete` drops a
+  row). It is per-instance Discord runtime state, never part of TOML import/export.
 
 ## Database, migration, and live checks
 - Bot DB: `data/<instance>/cogs/INatCog/workspace.db` inside the Red instance data dir, resolved with
