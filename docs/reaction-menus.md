@@ -182,7 +182,7 @@ async def callback(self, interaction: discord.Interaction):
 - `inatcog/listeners.py`: `handle_member_reaction`, `maybe_get_reaction`,
   `on_raw_reaction_add`, `on_raw_reaction_remove`, `KNOWN_REACTION_EMOJIS`,
   `UNKNOWN_REACTION_MSG`. What remains: `on_message_without_command`,
-  `on_raw_message_delete` and the autoobs / dot-taxon paths.
+  `on_raw_message_delete`, `on_raw_bulk_message_delete` and the autoobs / dot-taxon paths.
 - `inatcog/inatcog.py`: `interactions`, `_load_interactions`, `reaction_locks`,
   `predicate_locks` (if nothing else uses them), `member_as`, `spam_intervals`,
   `_log_ignored_reactions`; the `interfaces.py` declarations for them. Check that

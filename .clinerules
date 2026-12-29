@@ -60,10 +60,11 @@
 - **A `@commands.Cog.listener()` is not a privileged-intent feature by itself.** Only
   remove a listener under the privileged-intent cleanup when its event or feature actually
   needs a privileged intent or a new use of one. In particular
-  `inatcog.listeners.on_raw_message_delete` is menu-session cleanup: Discord delivers that
-  event under the non-privileged `guild_messages`/`messages` intent (Red enables all
-  intents, then turns off only the privileged ones), its payload contains IDs rather than
-  content, and CuckooBee receives it without Message Content. That listener stays.
+  `inatcog.listeners.on_raw_message_delete` and `on_raw_bulk_message_delete` are
+  menu-session cleanup: Discord delivers those events under the non-privileged
+  `guild_messages`/`messages` intent (Red enables all intents, then turns off only the
+  privileged ones), their payloads contain IDs rather than content, and CuckooBee receives
+  them without Message Content. Those listeners stay.
 - **Scope by bot.** Dronefly and SeedWasp are the focus of 0.7. Polistes and Dumbo matter
   to the iNaturalist Discord community and a few small satellite servers, but only
   *best-effort* work on their configuration is in scope for 0.7; their interest is as
@@ -196,7 +197,7 @@
 - Every repo ships a top-level `tests/` package, so one pytest run spanning repos fails with
   `ModuleNotFoundError: No module named 'tests.<module>'`. Run each suite from its own checkout:
   - `cd ../dronefly && ./setup.sh test` - all five, or name one: `./setup.sh test core`
-  - suites today: `dronefly-core` 197, `dronefly-discord` 65, `dronefly` 145,
+  - suites today: `dronefly-core` 197, `dronefly-discord` 65, `dronefly` 146,
     `dronefly-cli` 15, `dronefly-miner` 1
   - the underlying command is `cd ../<repo> && uv run --project ../dronefly-monorepo pytest -q`
     (or `../dronefly/setup.sh run <repo> pytest -q ...`); `setup.sh shell` makes plain
@@ -369,7 +370,8 @@
   `STATE_VERSION`) stored in the `menu_sessions` table (`message_key` PK, `menu_kind`, `state_blob`,
   `expires_at`, timestamps) through `WorkspaceConfig`/`WorkspaceController` - runtime state, never
   TOML. They are saved on menu start and every `show_page`, and deleted on timeout, Stop/cleanup,
-  stale seal, and `on_raw_message_delete`; expired or unknown-version rows are discarded and their
+  stale seal, and `on_raw_message_delete`/`on_raw_bulk_message_delete`; expired or unknown-version
+  rows are discarded and their
   message sealed at load. `INatCog.initialize()` restores unexpired menus after workspace migration
   (`inatcog.menu_sessions.restore_menu_sessions`), registering them with `bot.add_view` and their
   **remaining** lifetime; the full timeout returns after the next accepted interaction. In-process
