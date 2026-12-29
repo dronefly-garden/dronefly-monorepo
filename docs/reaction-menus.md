@@ -210,8 +210,9 @@ async def callback(self, interaction: discord.Interaction):
 
 ## Decisions taken for 0.7.1 (2026-12-29)
 
-1. `,search` is an owner-only `SearchMenu` (select, Back/Forward/Stop, 15-minute
-   timeout) and is not persisted; it bridges a selection to `_display_selected`.
+1. `,search` is an owner-only `SearchMenu` (result select, white check-mark action
+   button, Back/Forward/Stop, 15-minute timeout) and is not persisted. Selecting a
+   result records it; the check-mark button bridges it to `_display_selected`.
 2. `,last obs <rank>` / `,last taxon <rank>` bridge to the `taxon` command, opening
    the normal `TaxonMenu` (and its persisted session) instead of a reaction-emoji
    embed.
@@ -221,8 +222,9 @@ async def callback(self, interaction: discord.Interaction):
 4. Community paginated lists (`,top`, known-members, `inat show`) use an owner-or-anyone
    `EmbedListMenu` variant (`allow_any_user=True`, 15-minute transient menu); Red's
    `menu()` is removed from `inatcog`.
-5. A select callback opens a new display through the existing bridge pattern; it does
-   not mutate the search message in place.
+5. A select records the chosen result; a separate white check-mark action button opens
+   it in a new display through the existing bridge pattern (matching `TaxonListMenu`
+   and `ObservationSearchMenu`).
 
 ## Not in scope
 
