@@ -55,7 +55,8 @@ and under systemd with `dronefly-bots/systemd/red@.service`. `dronefly-bots/READ
   (`.github/workflows/deps.yml`).
 - `docs/backlog.md` - small parked items across the repos. Bigger efforts get their own
   file here: `docs/reaction-menus.md` (retiring the reaction-based menus, implemented
-  for 0.7.1) and `docs/inatcog-split.md` (parked plan to split the monolithic `inatcog`
-  into base, membership/events and auto-responder cogs). Design notes live with the
-  code (`dronefly-core/docs/`), and operations notes with the runbooks
+  for 0.7.1) and the parked-beyond-0.8 plans `docs/inatcog-split.md` (split the
+  monolithic `inatcog` into base, membership/events and auto-responder cogs) and
+  `docs/red-dpy-cogs.md` (parallel Red + pure discord.py runtime track). Design notes
+  live with the code (`dronefly-core/docs/`), and operations notes with the runbooks
   (`dronefly-bots/docs/`).

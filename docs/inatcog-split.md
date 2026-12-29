@@ -1,8 +1,9 @@
 # Splitting `inatcog` into focused cogs
 
-Status: **parked separate plan, recorded 2026-12-29.** Not part of 0.7.1 and not
-scheduled; revisit after the 0.7.1 dev series (likely 0.8 or later). The operator wants
-this parked as a whole plan so it is not lost and the boundaries are written down once.
+Status: **parked separate plan, recorded 2026-12-29.** Not planned for 0.7.x or 0.8.x;
+revisit later. The operator wants this parked as a whole plan so it is not lost and the
+boundaries are written down once. Related parallel track: `docs/red-dpy-cogs.md` (making
+our cogs work on both Red and a pure discord.py bot).
 
 ## Goal
 
