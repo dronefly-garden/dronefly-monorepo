@@ -124,10 +124,12 @@ daily tarball**, so up to 24h of settings, aliases and user profiles are lost (`
 *Decisions*); the 0.7 workspace DB rides that same tarball. Nothing watches for an outage: the
 first signal is someone noticing the bots have gone quiet.
 
-**1. A UPS event on the primary does the prep while the battery still has charge.** The
-primary's UPS has to publish its state for any of this to work (NUT's `upsmon` is the usual
-route: `ONBATT` on mains loss, `LOWBATT`/`FSD` before shutdown, `ONLINE` on restoration); no
-UPS monitoring appears in the repos today, so confirming the hardware and its events is step
+**1. A UPS event on the primary does the prep while the battery still has charge.** Confirmed
+2026-12-29: the primary at Halifax has a CyberPower EC650LCD under NUT, its NUT UPS name is
+`ec650lcd`, and `upsc`/`upscmd` work from `synrg@bgpc` (the instant-command list is in the
+reference block below). What is still unverified is the event side on `bgpc` - `upsmon`
+raising `ONBATT` on mains loss, `LOWBATT`/`FSD` before shutdown and `ONLINE` on restoration,
+and where its `NOTIFYCMD`/`POWERDOWNFLAG` hooks point - so checking `upsmon.conf` is step
 zero. On `ONBATT`:
 
 - **The local fence first, because a storm that takes the power can take the uplink with it.**
@@ -146,6 +148,38 @@ of this decides the failover or times the shutdown: once the primary is gone the
 cannot be told anything, so the failover decision is the standby's (section 4). Nor may
 anything here be a prerequisite: a hard crash, a dead UPS or an outage that starts as a network
 fault does the same job with no prep at all, only on older data.
+
+**Reference: the primary's UPS (2026-12-29, `upscmd -l ec650lcd` on `bgpc`).** CyberPower
+EC650LCD, NUT UPS name `ec650lcd`. `upscmd -l` lists the *commands the UPS accepts*, not the
+events `upsmon` raises: beeper control (`beeper.enable`, `beeper.disable`, `beeper.mute`; the
+`beeper.on`/`beeper.off` entries are marked obsolete), battery tests
+(`test.battery.start.quick`, `test.battery.start.deep`, `test.battery.stop`), load and shutdown
+control (`load.off`, `load.off.delay`, `load.on`, `load.on.delay`, `shutdown.return`,
+`shutdown.stayoff`, `shutdown.stop`) and driver commands (`driver.killpower`, `driver.reload`,
+`driver.reload-or-error`, `driver.reload-or-exit`).
+
+What the list means for this plan:
+
+- **The hardware and driver side exist.** NUT is installed and the UPS is supported; the
+  remaining unknown is the `upsmon` side on `bgpc` (notification hook or exit script,
+  `POWERDOWNFLAG`, `MINSUPPLIES`) - check `upsmon.conf` first.
+- **`test.battery.start.quick` / `.deep` give the prep path a drill without an outage.** A
+  battery test should raise `ONBATT` and then `ONLINE`; pair it with the failover drill (the
+  *Standby: automate the decay* item) and a dry-run switch so an armed prep does not actually
+  fail over. Whether this model reports `OB` during a test is one of the things the drill
+  settles.
+- **`shutdown.return` and `shutdown.stayoff` exist, so NUT's own low-battery path has the
+  command it needs** (cut the load and return when power is back, or remain off). The failover
+  script still does not command the UPS: the primary shuts itself down on `LOWBATT`/`FSD` and
+  the standby's poll decides the rest. `shutdown.stayoff` is a last resort for keeping a
+  misbehaving primary off, and a manual one.
+- **`shutdown.stop`, `load.on` and `load.on.delay` exist for cancelling** a UPS-initiated
+  shutdown when `ONLINE` arrives before the failover (the disarm above) - the UPS-side
+  counterpart of re-enabling the units. `load.on.delay` could also give a returning primary a
+  boot delay, but nothing needs it while the host comes up on mains and the boot guard holds
+  the bots.
+- **`beeper.mute`** is the only cosmetic entry - worth a line in the prep if the alarms are
+  loud through a long outage.
 
 **2. One-way workspace continuity, primary -> standby.** The state that has to survive the gap
 is the permanent workspace data in each instance's `workspace.db` - the `scopes`, `scope_links`,
@@ -215,8 +249,9 @@ file in the instance data dir, or a table outside the carried set, is the shape;
 with the implementation.
 
 **5. Watching for the primary, the soak, and the failback.** While the standby serves, it polls
-the primary: ssh answers (the existing pre-flight's check), the primary's UPS reports on-line,
-and its boot id is unchanged - optionally that the primary still reaches Discord. All of it
+the primary: ssh answers (the existing pre-flight's check), the primary's UPS reports on-line
+(`upsc ec650lcd` shows `OL`, not `OB`/`LB`/`FSD`), and its boot id is unchanged - optionally
+that the primary still reaches Discord. All of it
 must hold *continuously* for a configured soak (`soak_minutes`), and any `ONBATT` or reboot
 restarts the clock. The reason for the soak is the scenario this plan exists for: in a
 storm-generated outage the first restoration of power is routinely followed by another drop,
