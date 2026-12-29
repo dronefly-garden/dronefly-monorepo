@@ -186,6 +186,9 @@ It needs published packages (now true) and a lifecycle story first.
 - `docs/red-dpy-cogs.md` - parallel development track to make our own cogs work on both
   Red and a pure `discord.py` bot from shared `dronefly-core`/`dronefly-discord`
   services and runtime adapters.
+- `docs/tags-retirement.md` - replace the long, hand-maintained `tags` list and
+  `retrigger` with source-first, discoverable third-party biodiversity resources
+  (contextual links, source browse and source-qualified autocomplete).
 
 Neither of these parked plans is on the immediate horizon for the 0.7.x or 0.8.x
 releases; revisit later.

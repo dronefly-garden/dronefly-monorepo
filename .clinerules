@@ -173,7 +173,8 @@
     `workspace-toml-schema.md` (data layout).
   - `dronefly-monorepo/docs/backlog.md` - small parked items across all repos; bigger
     parked plans get their own file in `dronefly-monorepo/docs/` (e.g. `reaction-menus.md`,
-    `inatcog-split.md`, `red-dpy-cogs.md`; the last two are parked beyond 0.8).
+    `inatcog-split.md`, `red-dpy-cogs.md`, `tags-retirement.md`; the last three are
+    parked beyond 0.8).
   - `dronefly-doc` - the public documentation site (Read the Docs).
   Update them in the same change as the code.
 - The monorepo `.venv` is the only environment: the last per-repo `.venv` directories were
