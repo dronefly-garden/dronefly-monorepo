@@ -31,6 +31,28 @@
     (verified against per-server stats logged to a mods-only channel in the Dronefly support
     server). So SeedWasp is where new servers land; do not propose automating or loosening
     any of this.
+- **Privileged intents are for optional features only, in the existing two shapes.**
+  The only privileged-intent consumers are the two optional features: Message Content for
+  autoobs/dot_taxon, and Guild Members for membership lists/status. New features may use
+  those intents only as *optional* features (never required), with the same mechanics as
+  the existing optional features - listening for another special markup or URL and
+  responding automatically - not as a whole new way of using the bot. Keep the settings and
+  help degradation contract: settings save, the feature simply does not run, and the
+  missing-intent notice is shown (`inatcog/intents.py`, `intents.toml`). First priority for
+  any feature a privileged intent provides is a way to replicate it without that intent;
+  issue [#214](https://github.com/dronefly-garden/dronefly/issues/214) (*save references for
+  use in other commands*: a context-menu `Reference This` + `ref` saved references, parsing
+  member messages' iNat URLs without privileged Message Content) is one example of
+  emulating reply chains without cutting and pasting links. It falls short of message-based
+  reply convenience, but is a plausible path if Discord later restricts message-based
+  commands.
+- **A `@commands.Cog.listener()` is not a privileged-intent feature by itself.** Only
+  remove a listener under the privileged-intent cleanup when its event or feature actually
+  needs a privileged intent or a new use of one. In particular
+  `inatcog.listeners.on_raw_message_delete` is menu-session cleanup: Discord delivers that
+  event under the non-privileged `guild_messages`/`messages` intent (Red enables all
+  intents, then turns off only the privileged ones), its payload contains IDs rather than
+  content, and CuckooBee receives it without Message Content. That listener stays.
 - **Scope by bot.** Dronefly and SeedWasp are the focus of 0.7. Polistes and Dumbo matter
   to the iNaturalist Discord community and a few small satellite servers, but only
   *best-effort* work on their configuration is in scope for 0.7; their interest is as
