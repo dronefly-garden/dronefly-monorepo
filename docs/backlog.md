@@ -111,12 +111,33 @@ after one clean night.
 
 ### Dumbo and Polistes third-party cogs: smoke test on the fork
 
-**Recorded 2026-12-27.** Both were restarted on 0.7 last and their cogs updated to the
-2026-12-27 repo commits (`dronefly-bots` README), and all their cogs load - but their *own*
-cog sets (Dumbo: 29 packages; Polistes: 18) were never exercised by `cogs.toml`, which covers
-Dronefly's and SeedWasp's set. They are best-effort for 0.7 and nobody has reported anything;
-if one of their cogs misbehaves on the fork (aiohttp 3.14 / Red 3.5.26 fork) the decision tree
-in `dronefly-bots/docs/third-party-cogs.md` applies, same as for Dronefly's.
+**Recorded 2026-12-27; automated and outbound-API pass done 2026-12-29.** Both were
+restarted on 0.7 last and their cogs updated to the repo heads (`dronefly-bots` README),
+and all their cogs load - but their *own* cog sets were never exercised by `cogs.toml`,
+which covers Dronefly's and SeedWasp's set. On 2026-12-29 `check_cogs --resolve 3.12 3.13
+3.14` is all ok on both (Dumbo 23 installed with `wdict` idle, Polistes 11) and every
+outbound API their extra cogs call was probed with the fork's aiohttp; the results and
+dispositions are in `dronefly-bots/docs/third-party-cogs.md` (auxiliary-bot runtime pass).
+Nothing fork-related broke: the findings are pre-existing upstream breakage (`dictionary`'s
+intermittent HTML, `aiart`'s dead backends, two `randimals` commands).
+
+**What remains.** The manual half (`checklists/cogs.toml`) has still not been walked on
+Dumbo or Polistes - a command per cog, plus listeners and loops across a restart and a soak
+day. They are best-effort for 0.7, so it stays parked until one of their cogs is needed.
+
+### Posted inatcog menus fail with a closed database after a reload
+
+**Recorded 2026-12-29.** Dronefly's log has six `TaxonMenu` button interactions failing in
+`interaction_check` -> `workspace.user_id` with `sqlite3.ProgrammingError: Cannot operate
+on a closed database` (2026-12-28 22:29:54 to 23:58:10), on a bot that did not restart. The
+only code that closes the shared store is `inatcog.cog_unload()`, so these are menus posted
+before an `inatcog` reload: the view keeps the `LayeredContextWorkspace` captured from the
+old context, whose controller is closed, while the reloaded cog has a fresh one. The bot
+kept serving afterwards (a `,taxon` autocomplete reached iNat at 00:02), so only the stale
+views fail - and they fail forever, user-visibly (the interaction errors out).
+
+**Options.** Make the menu resolve the workspace from the live cog at interaction time
+instead of the captured context, or stop the cog's posted views in `cog_unload`.
 
 ### Alert when Apis loses a privileged intent
 
