@@ -54,7 +54,9 @@
   documented in `dronefly-bots/docs/third-party-cogs.md` under *Privileged-intent
   dependencies of the loaded cogs*. They are on the shed/inline path and are not precedent
   for making our own features require privileged intents; retiring or inlining them is
-  what would let an instance run without privileged intents.
+  what would let an instance run without privileged intents. The parked
+  `inatcog-split.md` folds `welcome` into the membership/events cog; `retrigger` retires
+  with the `tags` inlining.
 - **A `@commands.Cog.listener()` is not a privileged-intent feature by itself.** Only
   remove a listener under the privileged-intent cleanup when its event or feature actually
   needs a privileged intent or a new use of one. In particular

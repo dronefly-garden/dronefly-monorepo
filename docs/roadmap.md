@@ -181,7 +181,8 @@ It needs published packages (now true) and a lifecycle story first.
 - `docs/inatcog-split.md` - split the monolithic `inatcog` into a base iNat cog (no
   privileged intents), a membership/events cog (Guild Members) and an auto-responders
   cog (`dot_taxon`/`autoobs`, optional Message Content), so bot owners only opt into
-  the intents they need.
+  the intents they need, and fold the third-party `welcome` cog's member
+  arrival/departure signaling into the membership/events cog.
 - `docs/red-dpy-cogs.md` - parallel development track to make our own cogs work on both
   Red and a pure `discord.py` bot from shared `dronefly-core`/`dronefly-discord`
   services and runtime adapters.

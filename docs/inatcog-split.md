@@ -17,10 +17,11 @@ without requesting privileged intents they do not need:
    **no privileged intents**.
 2. **Membership & events cog** (working name `inatevent` / `inatmembers`): the command
    set for server membership and events that needs **Guild Members** - event commands
-   (`event join/list/leave`), event settings/roles, membership lists/reports, and the
-   membership/status views that depend on a complete member cache. It can be installed
-   only where that feature is wanted; other bot owners need not grant the Members
-   intent.
+   (`event join/list/leave`), event settings/roles, membership lists/reports, the
+   membership/status views that depend on a complete member cache, and member
+   arrival/departure welcome/goodbye messages (the role currently provided by the
+   third-party `welcome` cog, folded in here). It can be installed only where that
+   feature is wanted; other bot owners need not grant the Members intent.
 3. **Auto-responders cog** (working name `inatauto`): the optional `dot_taxon` and
    `autoobs` features and their listener/settings, using **Message Content** as an
    optional intent. It is a separate install for owners who want automatic responses;
@@ -44,6 +45,12 @@ away from Red-specific monolithic plumbing.
   from personal/dev servers tried for testing). Other servers primarily use the
   ordinary taxon/observation tools and should not have to carry the membership/events
   command surface or its intent requirement.
+- **Member arrival/departure signaling belongs with member management.** Today that
+  signal comes from a third-party `welcome` cog (Trusty-cogs) that not every bot operator
+  has and that strictly requires Guild Members; that is a loose dependency for a member
+  policy we care about. Folding its arrival/departure messages into the membership/events
+  cog keeps the welcome/goodbye signal our members see under our own member model,
+  permissions and policies, using the same Guild Members intent the cog already needs.
 - **Auto-responders are already optional and listener-shaped.** `dot_taxon`/`autoobs`
   are the only message-content consumers in our code (other than the non-privileged
   menu-session cleanup listener). They naturally form a separate cog that a server can
@@ -51,11 +58,12 @@ away from Red-specific monolithic plumbing.
 - **Red-dependency path.** Smaller cogs with a shared library boundary make it easier to
   move shared iNaturalist services down into `dronefly-core`/`dronefly-discord` and
   eventually off Red, while leaving the Red-specific command wrappers thin.
-- **Third-party context.** The separate cogs do not fix third-party strict-intent
-  dependencies (`retrigger`, `welcome`), which are documented in
+- **Third-party context.** The split folds the third-party `welcome` cog into the
+  membership/events cog (arrival/departure messages) rather than leaving it as a separate
+  strict-intent dependency. `retrigger` remains a separate third-party item documented in
   `dronefly-bots/docs/third-party-cogs.md`; a no-privileged-intent instance still needs
-  those cogs retired/inlined. The split removes our own cog's intents as a blocker and
-  makes that goal concrete.
+  it and the other strict-intent cogs retired or inlined. The split removes our own cog's
+  intents as a blocker and makes that goal concrete.
 
 ## Current inventory (what has to be divided)
 
@@ -70,6 +78,12 @@ away from Red-specific monolithic plumbing.
   `dronefly-discord`'s `MembershipReporter` / `events` helpers. `MembershipReporter`
   takes `members_intent=bot.intents.members` and produces the member badge/status and
   discrepancy report.
+- **Member arrival/departure signaling:** the third-party `welcome` cog (Trusty-cogs) is
+  loaded on Dronefly and SeedWasp for its arrival/departure messages, but it is not
+  present on every bot operator's instance and strictly requires `members`. Fold that
+  role into the membership/events cog; inventory its configured messages/channels before
+  deciding what to migrate or replace. Command/setting names and the exact parity of
+  welcome/goodbye features are open decisions.
 - **Auto-responders:** `listeners.py` `_handle_auto_response` and the
   `on_message_without_command` autoobs/dot_taxon branches, `commands/inat.py` settings
   and help for `autoobs`, `dot_taxon`, `listen`, `bot_prefixes` and the `auto`
@@ -139,7 +153,10 @@ the same monolith:
    Base `inatcog` loses the listener and the Message Content request.
 3. **Split membership & events.** Move `event` commands, event settings/roles,
    `user list`/membership reports and member-status/member-badge helpers as agreed;
-   the new cog handles `members` (decide required vs optional). Base social/known-user
+   the new cog handles `members` (decide required vs optional). Include the folded
+   welcome behavior: move member arrival/departure messages from the third-party
+   `welcome` cog into this cog, replacing its strict dependency; migrate or reconfigure
+   the existing messages and add tests/checklist coverage. Base social/known-user
    features keep working through shared profiles and degrade gracefully if a member
    lookup is unavailable.
 4. **Clean up base `inatcog`.** Remove dead feature modules/imports, update `info.json`
@@ -171,17 +188,21 @@ the same monolith:
   cog; how to expose settings/help without duplicate `,inat` groups.
 - Which commands/settings keep their names and aliases for compatibility; what a
   server loses by installing only the base cog; how to document installations.
-- Relationship to third-party strict-intent cogs (`retrigger`, `welcome`): the base
-  split does not make a production instance intent-free until those are retired or
-  inlined; track that separately in `dronefly-bots/docs/third-party-cogs.md`.
+- Welcome/goodbye scope and settings: whether to preserve Trusty-cogs `welcome` command
+  names/messages and import existing settings, or expose them under our own settings;
+  which arrival/departure features (channel messages, DMs, role mentions) are needed.
+- Relationship to third-party strict-intent cogs: this plan folds `welcome` into the
+  membership/events cog; `retrigger` remains a separate third-party item (retiring with
+  `tags` inlining), tracked in `dronefly-bots/docs/third-party-cogs.md`.
 
 ## Done when
 
 - Base `inatcog` runs with no privileged intents enabled and its `info.json` requests
   none; ordinary iNat commands and menus work unchanged.
 - The membership/events cog is independently installable, owns the event/membership
-  commands and the `members` intent dependency, and can be omitted without breaking
-  base commands.
+  commands, member arrival/departure welcome/goodbye messages and the `members` intent
+  dependency, and can be omitted without breaking base commands; the third-party
+  `welcome` cog is no longer needed.
 - The auto-responder cog is independently installable, owns the message listener and
   `dot_taxon`/`autoobs` features, and degrades to inert with the missing-intent notice
   when Message Content is off; base has no message listener.
