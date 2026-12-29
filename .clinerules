@@ -307,6 +307,15 @@
   both `is_member()` and `make_user_embed()`; `LookupError` fails closed.
 - `build_user_profile()` calls `is_member()` before fetching main projects on purpose; do not add a
   core reorder. The injected callback is awaited (`inspect.isawaitable`) and fetches on demand.
+- Posted menus capture a context workspace at creation; an `inatcog` reload closes that store, so
+  `DiscordBaseMenu.interaction_check` seals a stale menu (its `cog` is no longer the live cog) with
+  an ephemeral notice and `view=None` instead of touching the closed DB. Menu timeouts are
+  inactivity-based (constants in `dronefly.discord.menus`): community-accessible `TaxonMenu` /
+  `CountMenu` use `COMMUNITY_MENU_TIMEOUT` (24h), owner-only paginated `ObservationSearchMenu` /
+  `TaxonListMenu` use `DATA_MENU_TIMEOUT` (15m), and simple owner-only menus keep
+  `DiscordBaseMenu`'s 60s (`EmbedMenu`). Never pass `timeout=0` or `None`: in discord.py `0` is
+  falsy (no timeout at all), and views are not dropped on message delete or restart, so an
+  infinite menu leaks its view, context and cached data for the life of the process.
 
 ## Database, migration, and live checks
 - Bot DB: `data/<instance>/cogs/INatCog/workspace.db` inside the Red instance data dir, resolved with

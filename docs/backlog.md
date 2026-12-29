@@ -125,20 +125,6 @@ intermittent HTML, `aiart`'s dead backends, two `randimals` commands).
 Dumbo or Polistes - a command per cog, plus listeners and loops across a restart and a soak
 day. They are best-effort for 0.7, so it stays parked until one of their cogs is needed.
 
-### Posted inatcog menus fail with a closed database after a reload
-
-**Recorded 2026-12-29.** Dronefly's log has six `TaxonMenu` button interactions failing in
-`interaction_check` -> `workspace.user_id` with `sqlite3.ProgrammingError: Cannot operate
-on a closed database` (2026-12-28 22:29:54 to 23:58:10), on a bot that did not restart. The
-only code that closes the shared store is `inatcog.cog_unload()`, so these are menus posted
-before an `inatcog` reload: the view keeps the `LayeredContextWorkspace` captured from the
-old context, whose controller is closed, while the reloaded cog has a fresh one. The bot
-kept serving afterwards (a `,taxon` autocomplete reached iNat at 00:02), so only the stale
-views fail - and they fail forever, user-visibly (the interaction errors out).
-
-**Options.** Make the menu resolve the workspace from the live cog at interaction time
-instead of the captured context, or stop the cog's posted views in `cog_unload`.
-
 ### Alert when Apis loses a privileged intent
 
 **Recorded 2026-12-23.**
