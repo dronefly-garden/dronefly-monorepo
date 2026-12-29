@@ -176,7 +176,10 @@
     parked plans get their own file in `dronefly-monorepo/docs/` (e.g. `reaction-menus.md`,
     `inatcog-split.md`, `red-dpy-cogs.md`, `tags-retirement.md`; the last three are
     parked beyond 0.8). `docs/issue-notes.md` records context from scans of the
-    `dronefly` issue tracker.
+    `dronefly` issue tracker. `docs/upstream-first.md` is the standing principle:
+    avoid reinvention and work with upstreams to improve them before building
+    something custom, with the long-term Wikidata/Wikimedia and `taxa.db`
+    synonym-gap directions.
   - `dronefly-doc` - the public documentation site (Read the Docs).
   Update them in the same change as the code.
 - The monorepo `.venv` is the only environment: the last per-repo `.venv` directories were

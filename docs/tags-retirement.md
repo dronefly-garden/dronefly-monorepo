@@ -263,6 +263,10 @@ the kinds of decisions to record per source.
   replacement design.
 - `docs/inatcog-split.md` and `docs/red-dpy-cogs.md` should keep third-party resource
   handling in shared layers, not inside Red-only cog plumbing or TagScript.
+- `docs/upstream-first.md` is the standing work-with-upstreams-first principle; its
+  Wikidata/Wikimedia direction extends this note's source-first catalogue to an editable
+  hub of third-party links, and its `taxa.db` synonym gap-filling covers the
+  third-party-taxon data question above.
 - The 0.8 Track B direction (app commands with explicit parameters, autocomplete and
   actionable errors) is aligned with this design; this plan is not scheduled as part
   of 0.7.x or 0.8.x.

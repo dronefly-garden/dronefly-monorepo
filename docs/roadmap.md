@@ -192,8 +192,12 @@ It needs published packages (now true) and a lifecycle story first.
 - `docs/tags-retirement.md` - replace the long, hand-maintained `tags` list and
   `retrigger` with source-first, discoverable third-party biodiversity resources
   (contextual links, source browse and source-qualified autocomplete).
+- `docs/upstream-first.md` - work with upstreams first (improve pyinaturalist,
+  iNaturalist and other sources before building custom), with the long-term
+  Wikidata/Wikimedia source direction and the `taxa.db` synonymy gap-filling
+  as its first concrete case.
 
-Neither of these parked plans is on the immediate horizon for the 0.7.x or 0.8.x
+None of these parked plans is on the immediate horizon for the 0.7.x or 0.8.x
 releases; revisit later.
 
 ## The publish pass (repeat for 0.7.0)

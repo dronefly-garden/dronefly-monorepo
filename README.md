@@ -60,6 +60,9 @@ and under systemd with `dronefly-bots/systemd/red@.service`. `dronefly-bots/READ
   the third-party `welcome` cog into membership/events) and
   `docs/red-dpy-cogs.md` (parallel Red + pure discord.py runtime track) and
   `docs/tags-retirement.md` (retiring `tags`/`retrigger` into discoverable source-first
-  resources). `docs/issue-notes.md` records context from scans of the `dronefly` issue
+  resources). `docs/upstream-first.md` is the standing work-with-upstreams-first
+  principle (improve pyinaturalist, iNaturalist and other sources before building
+  custom) and the `taxa.db` synonym-gap and Wikidata/Wikimedia directions.
+  `docs/issue-notes.md` records context from scans of the `dronefly` issue
   tracker. Design notes live with the code (`dronefly-core/docs/`), and operations
   notes with the runbooks (`dronefly-bots/docs/`).
