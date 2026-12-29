@@ -319,6 +319,22 @@
   menus keep `DiscordBaseMenu`'s 60s (`EmbedMenu`). Never pass `timeout=0` or `None`: in discord.py
   `0` is falsy (no timeout at all), and views are not dropped on message delete or restart, so an
   infinite menu leaks its view, context and cached data for the life of the process.
+- Posted `TaxonMenu`/`CountMenu` state is persisted so their buttons survive a **process restart**,
+  not only a cog reload. `DiscordBaseMenu` takes `session_hooks` (`is_persistent()` is true only
+  when hooks are set); `inatcog` passes `self.menu_sessions` (`MenuSessions`) at every
+  creation site. Snapshots are versioned compressed JSON (`MENU_SESSION_VERSION` in
+  `inatcog/menu_sessions.py`; source state in core `dronefly/core/menus/state.py` with its own
+  `STATE_VERSION`) stored in the `menu_sessions` table (`message_key` PK, `menu_kind`, `state_blob`,
+  `expires_at`, timestamps) through `WorkspaceConfig`/`WorkspaceController` - runtime state, never
+  TOML. They are saved on menu start and every `show_page`, and deleted on timeout, Stop/cleanup,
+  stale seal, and `on_raw_message_delete`; expired or unknown-version rows are discarded and their
+  message sealed at load. `INatCog.initialize()` restores unexpired menus after workspace migration
+  (`inatcog.menu_sessions.restore_menu_sessions`), registering them with `bot.add_view` and their
+  **remaining** lifetime; the full timeout returns after the next accepted interaction. In-process
+  reloads skip restore because `bot._dronefly_menu_views` (a `WeakValueDictionary`) tracks live
+  views; those revive via `_revive_after_reload`. Every dispatchable item must carry an explicit
+  stable `custom_id` (no random ids), and a restored menu must never open a workspace whose init
+  failed. Only the two community menus are covered; owner-only paginated menus are not persisted.
 
 ## Database, migration, and live checks
 - Bot DB: `data/<instance>/cogs/INatCog/workspace.db` inside the Red instance data dir, resolved with
