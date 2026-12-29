@@ -109,6 +109,171 @@ a bot is a plan, not a capability. (4) Housekeeping from `dronefly-bots/docs/his
 `~/bin/backup_redbot.old` and `~/bin/dronefly-miner-old.sh`, and `~/bin/backup_redbot.pre-symlink`
 after one clean night.
 
+### Automatic failover and failback: UPS-armed prep, a frozen standby, and a soaked return
+
+**Recorded 2026-12-29. Parked - a plan, nothing built.** Standby automation is on
+`docs/roadmap.md`'s 0.7 ops-quality list, not scheduled. The manual runbook being automated is
+`dronefly-bots/checklists/failover.toml` (3 pre-flight + 16 steps, 35-50 min, walked by hand
+with `bin/run_checklist`); the topology and the cold-standby decision are in
+`dronefly-bots/docs/hosts.md`. It builds on the *Standby: automate the decay* item above
+(nightly refresh, scheduled `check_standby`, the drill).
+
+**What an outage costs today.** The runbook needs a person, a shell and the better part of an
+hour before anyone can talk to the bots again. The data it lands on is the newest **04:00
+daily tarball**, so up to 24h of settings, aliases and user profiles are lost (`hosts.md`,
+*Decisions*); the 0.7 workspace DB rides that same tarball. Nothing watches for an outage: the
+first signal is someone noticing the bots have gone quiet.
+
+**1. A UPS event on the primary does the prep while the battery still has charge.** The
+primary's UPS has to publish its state for any of this to work (NUT's `upsmon` is the usual
+route: `ONBATT` on mains loss, `LOWBATT`/`FSD` before shutdown, `ONLINE` on restoration); no
+UPS monitoring appears in the repos today, so confirming the hardware and its events is step
+zero. On `ONBATT`:
+
+- **The local fence first, because a storm that takes the power can take the uplink with it.**
+  `systemctl disable` the four `red@<Bot>.service` instances and set the host's role marker to
+  `standby`. That is what stops a restored primary from bringing its bots up alongside the
+  standby - two live copies of the same token fight over the gateway session (`hosts.md`,
+  *Decisions*) - and it costs nothing if the power comes back in ten seconds.
+- **Then, as far as the link allows:** a fresh `backup_redbot` set (it already checkpoints each
+  workspace DB's WAL before copying), the final one-way workspace copy (section 2), `setup.sh
+  sync --from redbot@bgpc` plus `bin/check_standby` on the standby, and a notice to the
+  operator that an outage is armed.
+
+On `ONLINE` before any failover, undo the arm (re-enable the units, clear the role) - a short
+dip is a non-event. On `LOWBATT`/`FSD`, finish what remains and let the system go down. None
+of this decides the failover or times the shutdown: once the primary is gone the standby
+cannot be told anything, so the failover decision is the standby's (section 4). Nor may
+anything here be a prerequisite: a hard crash, a dead UPS or an outage that starts as a network
+fault does the same job with no prep at all, only on older data.
+
+**2. One-way workspace continuity, primary -> standby.** The state that has to survive the gap
+is the permanent workspace data in each instance's `workspace.db` - the `scopes`, `scope_links`,
+`scoped_settings`, `scoped_aliases`, `user_profiles` and `scope_memberships` tables, plus
+`schema_meta` for the version. The housekeeping table, `menu_sessions`, is excluded; the schema
+comment already calls it "per-instance runtime state, never exported". The copy keeps
+`red_import_done` (a `scoped_settings` row in the `("workspace", "global")` scope) with it, so
+the standby does not re-import the frozen `settings.json` over the top of the carried data -
+the standing rule for that cookie.
+
+- **Direction is one way, primary -> standby.** Nothing the standby holds is merged back; the
+  standby is a copy, so there is no conflict rule to invent, and the return (section 5) is the
+  same operation in reverse.
+- **How:** the standby is cold, so the sync replaces its `workspace.db` rather than replicating
+  into a live one - checkpoint the primary's DB (`PRAGMA wal_checkpoint(TRUNCATE)`, as
+  `backup_redbot` does), copy the file, delete `menu_sessions` from the copy. No row-level
+  replication is needed for six small tables. Both hosts must be on the same schema version,
+  which `check_standby`/`setup.sh sync` already assert; `SchemaVersionError` refuses a DB from
+  newer code, and older code on a newer DB is the same failure.
+- **Cadence:** the daily tarball is the fallback, not the continuity. The routine sync should be
+  far more frequent than nightly (and is cheap next to a tarball), and the UPS prep forces one
+  final run; together they bound what a failover can lose to minutes instead of a day. A stale
+  or failed sync belongs in `bin/check_standby`: the 2026-12-21 frozen-mirror bug is exactly
+  what a silent gap looks like.
+- **Not covered:** Red's per-instance JSON (`core/settings.json`, the cogs' settings,
+  `Downloader/settings.json`) lives outside `workspace.db` and still comes from the newest
+  tarball, which is what the prep's forced backup is for. Reinstalling the cog code at restore
+  is the *Backup cogs* item above and is still unsolved here.
+
+**3. No revived persistent interactions on the standby (decided).** Posted-menu state is not
+carried to the standby. The operator's bias, recorded as the plan's rule: the discontinuity a
+failover imposes - minutes between the interaction that posted a menu and the process that
+would have to honour the next press - invites odd behaviour if the old sessions were revived.
+What is left behind is `menu_sessions`, the compressed state of posted `TaxonMenu`/`CountMenu`
+messages that lets their buttons survive a **process restart on the same host**
+(`inatcog.menu_sessions` restores unexpired rows in `initialize()`, with `MENU_SESSION_VERSION`,
+remaining lifetime and the stale-menu seal). That machinery assumes the same host's message
+and author caches and the same process lineage; the standby has none of them, and the rows
+still in-window are the worst ones to guess at. So the housekeeping table is never carried
+across a host move in either direction - the rule is "the permanent tables move,
+`menu_sessions` does not" - and the standby starts with it empty. Consequence, accepted: a
+pre-outage menu's button fails at Discord the way an expired one already does; menus posted on
+the standby work normally, because only permanent state is frozen (section 4).
+
+**4. Failover, run on the standby: freeze first, then carry, then start.** Trigger: the outage
+is armed (section 1) and the primary is unreachable past a threshold, or the primary's
+`LOWBATT` was signalled.
+
+1. **Freeze persisted changes, before copying anything.** The failover procedure, run on the
+   backup host, freezes *permanent* workspace writes for the duration of the outage, so the
+   standby's permanent state stays identical to the frozen snapshot and there is nothing to
+   merge when the primary comes back. Housekeeping (`menu_sessions`, runtime rows) is not
+   frozen - the outage should not also cost people the menus they post on the standby. The
+   fence is one workspace-level marker honoured where permanent writes already go through
+   `WorkspaceConfig` and the core `WorkspaceController` (the layer the `red_import_done`
+   cookie uses), not a check per command, so every caller is covered. A refused write must be
+   an honest bot reply - the bot is on the standby and setting changes are paused - never a
+   silent no-op.
+2. **Carry** the last one-way snapshot (section 2), with `menu_sessions` dropped.
+3. **Then the rest of the runbook**: restore the non-workspace data from the newest tarball,
+   `redbot-setup restore` for the cog code, refs and venv as the existing `env.*` steps do,
+   start one instance and prove it. Set this host's role marker to `primary`.
+
+Where the fence lives must not let it ride the one-way copy into the primary: a fence stored
+as a row in `scoped_settings` would be carried and freeze the primary on failback. A control
+file in the instance data dir, or a table outside the carried set, is the shape; settle it
+with the implementation.
+
+**5. Watching for the primary, the soak, and the failback.** While the standby serves, it polls
+the primary: ssh answers (the existing pre-flight's check), the primary's UPS reports on-line,
+and its boot id is unchanged - optionally that the primary still reaches Discord. All of it
+must hold *continuously* for a configured soak (`soak_minutes`), and any `ONBATT` or reboot
+restarts the clock. The reason for the soak is the scenario this plan exists for: in a
+storm-generated outage the first restoration of power is routinely followed by another drop,
+so "it answered for a minute" is not the host being back. The length is a parameter to choose
+from the outages actually seen, long enough to have covered the restoration gaps.
+
+Once the soak passes, fail back:
+
+- **Stop the standby's four instances first, then start the primary's.** The order in the brief
+  ("bring up the primary bots, then take down the standby ones") cannot be literal: the same
+  token live on both hosts flaps the gateway session, so the standby must be down before the
+  primary's units start (the same rule as preflight 1).
+- **Confirm the primary has the snapshot the outage ran on** - the file the standby served. If
+  the crash cost the primary its last writes, carry the standby's snapshot back in the same
+  one-way operation before starting anything.
+- **Bring the primary up and prove it** (the runbook's `start.banner`/`start.command`), then
+  return the standby to its cold, aligned state (backup/monitor cron republished, `setup.sh
+  sync`, `check_standby` clean).
+- **Unfreeze last.** Permanent workspace changes are accepted again only once the primary is
+  proven to serve, with the standby's copy aligned from it. A failback that hangs halfway
+  leaves the bots readable rather than half-open for writes.
+
+**The hard part: one live host per token, and no split brain.** The manual guard is preflight 1
+("if the primary answers, stop here"); the only host-role check in the repo today is
+`bin/restore_redbot`'s `hostname = bgpc` refusal. Three pieces are fixed above - disable the
+primary's units at prep; a role marker per host; a boot-time guard (`ExecStartPre`) that
+refuses to start unless this host's marker says it serves, covering the unprepped crash where
+the units were still enabled and systemd starts them on restore. The hole is a partition where
+both hosts think they serve: the primary never saw the prep (so its marker is still `primary`),
+the standby times out and takes over, and both pass their own marker check. Closing it needs a
+mutual check or a lease - the boot guard asks the standby whether it is serving and fails
+closed if it cannot find out - and an unreachable threshold long enough that a slow link is
+not a dead host. Settle that first; the rest is bookkeeping.
+
+**Where it would live.** Scripts and units in `dronefly-bots/bin/` and `dronefly-bots/systemd/`
+(next to `check_standby`, `backup_redbot`, `run_checklist`), the freeze enforcement in
+`dronefly-core`'s workspace controller with the refusal text in `inatcog`, and tests in both.
+`checklists/failover.toml` stays as the manual override and the drill, with the steps
+automation takes removed; `bin/check_standby` grows checks for sync age, role markers, fence
+state and the expected unit enablement; `dronefly-bots/docs/hosts.md` gains the roles and the
+automatic path in the same change.
+
+**Decisions to make when it is picked up.**
+
+- **Freeze: refuse permanent writes on the standby (as planned) or queue them for the unfreeze?**
+  Refusing keeps the one-way copy exact and the failback trivial; queueing gives users their
+  settings changes during an outage but reintroduces a merge.
+- **Automatic failover, or an operator confirm?** And if automatic, the split-brain guard above.
+- **The soak length**, and whether a host running on battery counts as "back" (it should not).
+- **Whether the UPS events reach the standby at all** - the storm may cut the uplink before the
+  power - and what the standby does when the prep never arrived (fail over on the timeout, on
+  the older snapshot).
+- **Sync cadence and transport**: extend `backup_redbot` or a separate workspace-only sync, and
+  whether the standby pulls or the primary pushes.
+- **The user-facing side of the freeze**: which commands a paused permanent write affects, the
+  wording, and the notice that the bots are on the standby.
+
 ### Dumbo and Polistes third-party cogs: smoke test on the fork
 
 **Recorded 2026-12-27; automated and outbound-API pass done 2026-12-29.** Both were
