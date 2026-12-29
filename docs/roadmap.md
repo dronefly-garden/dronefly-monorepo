@@ -170,7 +170,10 @@ started: take advantage of what Discord app commands can do - explicit
 parameters, autocomplete, descriptions, actionable errors - so the bot is
 self-explanatory rather than documented. No specific features are planned yet;
 this is a standing direction with a slot, and it retires the parked
-natural-language-parsing and help items rather than adding to them.
+natural-language-parsing and help items rather than adding to them. Existing
+issues that fit this direction include #166 (taxon slash command with
+autocomplete; its original API-limit concern predates the local `taxa.db`
+autocompleter) and #218 (virtual taxa in autocomplete), neither scheduled here.
 
 **Parked until 0.8 or later:** anything that turns `dronefly-cli` into a
 user-facing product, including a GUI front-end (backlog: *Standalone Dronefly*).

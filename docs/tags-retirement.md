@@ -2,7 +2,8 @@
 
 Status: **parked planning note, recorded 2026-12-29.** Not planned for 0.7.x or 0.8.x;
 revisit later. This is the detailed plan behind the `tags` and `retrigger` rows in
-`dronefly-bots/docs/third-party-cogs.md`.
+`dronefly-bots/docs/third-party-cogs.md`. See `docs/issue-notes.md` for the 2026-12-29
+issue scan that gathered the related issue context.
 
 ## Goal
 
@@ -98,7 +99,10 @@ into Dronefly commands where they made sense, then carried as `tags` custom comm
 for the long tail. Relevant issues on `dronefly-garden/dronefly`:
 
 - [#128 - `tab: tabulate observations per observer & per identifier`](https://github.com/dronefly-garden/dronefly/issues/128)
-  (closed): migrated the `,topobs`/`,topids` customcoms into native `tab` commands.
+  (open): asks to migrate the `,topobs`/`,topids` customcoms into `tab` commands. Those
+  commands/aliases now exist in `inatcog/commands/obs.py`, but the issue remained open
+  after its 2026-11-11 metadata update; review whether the per-observer/per-identifier
+  `tab` form is complete before treating it as delivered.
 - [#129 - `tab: Incorporate maverick cc into Dronefly`](https://github.com/dronefly-garden/dronefly/issues/129)
   (closed): migrated `,maverick` into `,tab maverick`; delivered in `54c6ef9`.
 - [#66 - `last: subcommands for external taxon queries (bonap, etc.)`](https://github.com/dronefly-garden/dronefly/issues/66)
@@ -190,6 +194,10 @@ the kinds of decisions to record per source.
   not in iNat, decide between a local source database/table (built and refreshed like
   `taxa.db`) and a live API. Record licensing, update cadence, size, build time and
   failure mode. A source that cannot supply this can still be a link-only resource.
+  Existing autocomplete context: issue #166 (taxon slash command with autocomplete)
+  predates the local `taxa.db` an autocompleter now provides, and issue #218 (virtual
+  taxa for autocomplete) is adjacent work; source-qualified lookup should reuse that
+  infrastructure where possible.
 - **Rich interfaces where justified.** For sources like BONAP, build native formatted
   results (and possibly menus/buttons) from the source data; for others, a well-formed
   link to a search or record page is enough.

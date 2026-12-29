@@ -2,7 +2,9 @@
 
 Status: **implemented for the 0.7.1 dev series** (recorded 2026-12-29; code changed
 the same day and awaiting the Apis `menus.toml` walk). Not part of 0.7.0; the
-operator chose 0.7.1 over 0.7.2.
+operator chose 0.7.1 over 0.7.2. Related open issues #98 and #157 still describe
+the retired reaction menus and are superseded; review them for closure once the Apis
+walk confirms the replacement.
 
 ## Goal
 

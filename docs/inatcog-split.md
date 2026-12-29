@@ -77,7 +77,9 @@ away from Red-specific monolithic plumbing.
   (`inat set event`, `inat clear event`, `inat show events`, `set event role`), and
   `dronefly-discord`'s `MembershipReporter` / `events` helpers. `MembershipReporter`
   takes `members_intent=bot.intents.members` and produces the member badge/status and
-  discrepancy report.
+  discrepancy report. Existing open issue #82 (mod-only notifications/work queue for
+  member status changes) is a related member-management feature idea; this cog is its
+  natural home if implemented, but it is not a commitment of this structural split.
 - **Member arrival/departure signaling:** the third-party `welcome` cog (Trusty-cogs) is
   loaded on Dronefly and SeedWasp for its arrival/departure messages, but it is not
   present on every bot operator's instance and strictly requires `members`. Fold that
