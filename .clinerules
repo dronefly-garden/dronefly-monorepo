@@ -169,7 +169,9 @@
     post).
   - `dronefly-core/docs/` - design notes: `core-writable-workspace.md` (phase status) and
     `workspace-toml-schema.md` (data layout).
-  - `dronefly-monorepo/docs/backlog.md` - small parked items across all repos.
+  - `dronefly-monorepo/docs/backlog.md` - small parked items across all repos; bigger
+    parked plans get their own file in `dronefly-monorepo/docs/` (e.g. `reaction-menus.md`,
+    `inatcog-split.md`).
   - `dronefly-doc` - the public documentation site (Read the Docs).
   Update them in the same change as the code.
 - The monorepo `.venv` is the only environment: the last per-repo `.venv` directories were

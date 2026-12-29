@@ -176,6 +176,11 @@ natural-language-parsing and help items rather than adding to them.
 user-facing product, including a GUI front-end (backlog: *Standalone Dronefly*).
 It needs published packages (now true) and a lifecycle story first.
 
+**Separate parked plan:** `docs/inatcog-split.md` - split the monolithic `inatcog` into
+a base iNat cog (no privileged intents), a membership/events cog (Guild Members) and an
+auto-responders cog (`dot_taxon`/`autoobs`, optional Message Content), so bot owners
+only opt into the intents they need. Not scheduled; revisit after the 0.7.1 dev series.
+
 ## The publish pass (repeat for 0.7.0)
 
 What the first pass (2026-12-28) had to fix, kept as a checklist:
