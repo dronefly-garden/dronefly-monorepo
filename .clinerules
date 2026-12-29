@@ -32,20 +32,29 @@
     server). So SeedWasp is where new servers land; do not propose automating or loosening
     any of this.
 - **Privileged intents are for optional features only, in the existing two shapes.**
-  The only privileged-intent consumers are the two optional features: Message Content for
-  autoobs/dot_taxon, and Guild Members for membership lists/status. New features may use
-  those intents only as *optional* features (never required), with the same mechanics as
-  the existing optional features - listening for another special markup or URL and
-  responding automatically - not as a whole new way of using the bot. Keep the settings and
-  help degradation contract: settings save, the feature simply does not run, and the
-  missing-intent notice is shown (`inatcog/intents.py`, `intents.toml`). First priority for
-  any feature a privileged intent provides is a way to replicate it without that intent;
-  issue [#214](https://github.com/dronefly-garden/dronefly/issues/214) (*save references for
-  use in other commands*: a context-menu `Reference This` + `ref` saved references, parsing
+  In our own code the only privileged-intent consumers are the two optional features:
+  Message Content for autoobs/dot_taxon, and Guild Members for membership lists/status.
+  New features may use those intents only as *optional* features (never required), with
+  the same mechanics as the existing optional features - listening for another special
+  markup or URL and responding automatically - not as a whole new way of using the bot.
+  Keep the settings and help degradation contract: settings save, the feature simply does
+  not run, and the missing-intent notice is shown (`inatcog/intents.py`, `intents.toml`).
+  First priority for any feature a privileged intent provides is a way to replicate it
+  without that intent; issue
+  [#214](https://github.com/dronefly-garden/dronefly/issues/214) (*save references for use
+  in other commands*: a context-menu `Reference This` + `ref` saved references, parsing
   member messages' iNat URLs without privileged Message Content) is one example of
   emulating reply chains without cutting and pasting links. It falls short of message-based
   reply convenience, but is a plausible path if Discord later restricts message-based
   commands.
+- **Third-party cogs are a separate privileged-intent surface.** Loaded on Dronefly and
+  SeedWasp, `retrigger` strictly requires `members` + `message_content` and `welcome`
+  strictly requires `members` (their `setup()` raises `CogLoadError` without them);
+  `extendedmodlog`, `embedutils` and `serverstats` declare optional intents. This is
+  documented in `dronefly-bots/docs/third-party-cogs.md` under *Privileged-intent
+  dependencies of the loaded cogs*. They are on the shed/inline path and are not precedent
+  for making our own features require privileged intents; retiring or inlining them is
+  what would let an instance run without privileged intents.
 - **A `@commands.Cog.listener()` is not a privileged-intent feature by itself.** Only
   remove a listener under the privileged-intent cleanup when its event or feature actually
   needs a privileged intent or a new use of one. In particular
