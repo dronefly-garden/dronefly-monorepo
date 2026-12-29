@@ -69,8 +69,9 @@ adopters. That sets the bar: quality, clarity and a coherent story, not features
 
 **In scope** (all quality, no new user-facing features):
 
-- the `react …` `commandstats` rows that stopped counting (backlog), so
-  `cogs.toml`'s `stats.action` step is a real gate again on Apis and Dronefly;
+- the `react …` `commandstats` rows that stopped counting were superseded in the
+  0.7.1 dev series: the reaction menus and their branches were retired, so
+  `cogs.toml`'s `stats.action` step was retired instead (`docs/reaction-menus.md`);
 - help, on the parked *"just enough"* standard: app-command parameter
   descriptions, autocomplete and actionable errors ahead of docstring prose; no
   documentation site on the strength of it;
@@ -112,6 +113,48 @@ Bump the matched base to `0.7.0` in all six components, the pins,
 `setup.sh check`, `setup.sh test`, `setup.sh lint`, walk `smoke.toml` on Apis,
 publish (§*The publish pass*), then post `dronefly-bots/docs/releases/0.7.md`
 (the note written for the dev1 cutover; it needs a 0.7.0 pass).
+
+## The 0.7.1 dev series (started 2026-12-29)
+
+**Goal:** continue the 0.7 quality/reliability work as **dev releases only** -
+`0.7.1.dev1`, `.dev2`, ... - with no final `0.7.1` cut while this series is active.
+Production and the standby stay on their deployed refs until a checklist report
+justifies promotion; PyPI publishing is not deployment.
+
+**Workstreams for `0.7.1.dev1`:**
+
+1. **Retire the reaction-based menus** (`docs/reaction-menus.md`, first). Delete the
+   old reaction machinery and replace every remaining reaction surface with a view:
+   `SearchMenu`, the `,last` bridge to `TaxonMenu`, `EmbedListMenu` community paging,
+   and the `EmbedMenu` Stop-button replacement for cancel/keep notices. The
+   `commandstats` `react …` backlog entry closes as obsolete and `cogs.toml`'s
+   `stats.action` is retired.
+2. **Finish posted-menu persistence and hardening** (second). The `menu_sessions`
+   table, `MenuSessions` hooks and restart restore are already committed; finish the
+   tests for schema upgrade/existing DB, corrupt/expired cleanup, message-delete
+   cleanup and real `discord.py` re-registration; fix the `HomePlaceButton`
+   interaction acknowledgement; extend reload/stale sealing to the owner-only
+   paginated menus.
+3. **`menus.toml` on Apis** (`dronefly-bots/checklists/menus.toml`): controls (no
+   reaction buttons, select/button replacements), restart persistence, reload, cleanup,
+   expiry, and optional permissions/soak. Add `smoke.toml` and `config-layer.toml`
+   (workspace DDL touched) as gates for `dev1`.
+
+**Candidates for later `0.7.1.devN`** (keep `dev1` menu-focused): standby automation
+and scheduled `check_standby`; the `dronefly-miner` systemd timer and `taxa.db` age
+check; the Apis privileged-intent alert; later docs/checklist maintenance.
+
+**Status (2026-12-29):** reaction-menu retirement and the menu persistence/hardening
+changes are implemented in the four checkouts and awaiting the Apis `menus.toml` walk;
+`0.7.1.dev1` is not bumped or published yet.
+
+**Publish pass:** the same matched-set bump/publish steps as *The publish pass*,
+substituting `0.7.1.dev1`; every later in-series publish bumps only what changed and
+stays a dev release. No public release note until a final `0.7.1` is considered.
+
+**Decision (2026-12-29):** include reaction-menu retirement in 0.7.1, before
+finishing persistence/hardening; the operator accepted deferring the latter to keep
+`dev1` coherent and chose `menus.toml` as the new checklist name.
 
 ## 0.8: two tracks
 

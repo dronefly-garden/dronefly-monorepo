@@ -1,8 +1,8 @@
 # Retiring the reaction-based menus
 
-Status: **parked plan, recorded 2026-12-29.** Not part of 0.7.0; the operator's
-candidate slot is **0.7.1 or 0.7.2**. Nothing here is scheduled - this file exists so
-the idea is not lost and the inventory is written down once.
+Status: **implemented for the 0.7.1 dev series** (recorded 2026-12-29; code changed
+the same day and awaiting the Apis `menus.toml` walk). Not part of 0.7.0; the
+operator chose 0.7.1 over 0.7.2.
 
 ## Goal
 
@@ -192,12 +192,10 @@ async def callback(self, interaction: discord.Interaction):
 
 ## Same-round consequences
 
-- **`commandstats` `react …` rows disappear.** They do not count today either
+- **`commandstats` `react …` rows disappear.** They did not count today either
   (`docs/backlog.md`, *Reaction-button presses do not show up in commandstats
-  (`react …` rows)*): that entry then closes as obsolete rather than being fixed, and
-  `dronefly-bots/checklists/cogs.toml` `stats.action` ("inatcog reaction events reach
-  commandstats", the eighth step) is retired or rewritten to a new interaction event.
-  It fails on Apis and Dronefly today.
+  (`react …` rows)*), which is now closed as obsolete; `dronefly-bots/checklists/cogs.toml`
+  `stats.action` has been retired.
 - **Menu invariants** (`.clinerules`): a posted community menu needs explicit stable
   `custom_id`s and `session_hooks` (persisted in `menu_sessions`, restored by
   `inatcog.menu_sessions`); owner-only paginated menus are not persisted. Decide per
@@ -210,19 +208,21 @@ async def callback(self, interaction: discord.Interaction):
 - **Checklists**: `cogs.toml` `stats.action`, and any other step that instructs the
   tester to press a reaction button.
 
-## Open decisions (when it is picked up)
+## Decisions taken for 0.7.1 (2026-12-29)
 
-1. Is `,search` an owner-only menu (simple, no persistence) or a persisted community
-   one? Owner-only matches how it behaves now.
-2. `,last obs <rank>` / `,last taxon <rank>`: open `TaxonMenu`, or keep a plain embed
-   without the social buttons?
-3. Cancel-only displays: a Stop-button `EmbedMenu`, or nothing?
-4. Community paginated lists (`,top`, known-members): allow anyone to page via a
-   non-owner `interaction_check` variant, or leave Red's `menu()` until the 0.8
-   pagination / menu replacement?
-5. Select callback: open a **new message** (the operator's stated preference - "fine
-   with having those trigger a whole new display as they do now") or edit in place. The
-   bridge pattern opens a new display.
+1. `,search` is an owner-only `SearchMenu` (select, Back/Forward/Stop, 15-minute
+   timeout) and is not persisted; it bridges a selection to `_display_selected`.
+2. `,last obs <rank>` / `,last taxon <rank>` bridge to the `taxon` command, opening
+   the normal `TaxonMenu` (and its persisted session) instead of a reaction-emoji
+   embed.
+3. Cancel/keep-only displays lose the reaction affordance: `EmbedMenu`'s Stop button
+   covers a dismissible notice, and plain notices need no control. `add_reactions_with_cancel`
+   is deleted.
+4. Community paginated lists (`,top`, known-members, `inat show`) use an owner-or-anyone
+   `EmbedListMenu` variant (`allow_any_user=True`, 15-minute transient menu); Red's
+   `menu()` is removed from `inatcog`.
+5. A select callback opens a new display through the existing bridge pattern; it does
+   not mutate the search message in place.
 
 ## Not in scope
 
@@ -235,9 +235,10 @@ async def callback(self, interaction: discord.Interaction):
 
 ## Cross-references
 
-- `docs/backlog.md`: *Reaction-button presses do not show up in commandstats
-  (`react …` rows)*, *Our own stats module instead of relying on commandstats*.
-- `docs/roadmap.md`: 0.8 Track A - "a pagination/menu replacement for Red menus".
+- `docs/backlog.md`: *Our own stats module instead of relying on commandstats* (the
+  reaction-button `react …` entry closed as obsolete with this cutover).
+- `docs/roadmap.md`: 0.8 Track A - "a pagination/menu replacement for Red menus";
+  0.7.1 dev series - this cutover and the menu persistence hardening.
 - `.clinerules`: the menu invariants (stable `custom_id`s, `session_hooks`, owner-only
   vs community menus).
 

@@ -159,7 +159,7 @@
 - Every repo ships a top-level `tests/` package, so one pytest run spanning repos fails with
   `ModuleNotFoundError: No module named 'tests.<module>'`. Run each suite from its own checkout:
   - `cd ../dronefly && ./setup.sh test` - all five, or name one: `./setup.sh test core`
-  - suites today: `dronefly-core` 189, `dronefly-discord` 50, `dronefly` 132,
+  - suites today: `dronefly-core` 197, `dronefly-discord` 65, `dronefly` 145,
     `dronefly-cli` 15, `dronefly-miner` 1
   - the underlying command is `cd ../<repo> && uv run --project ../dronefly-monorepo pytest -q`
     (or `../dronefly/setup.sh run <repo> pytest -q ...`); `setup.sh shell` makes plain
@@ -173,7 +173,8 @@
   a core version bump and the dependent's pin bump + relock belong in the same round.
 - Manual release checks live in `../dronefly-bots/checklists/` and are driven by
   `../dronefly-bots/bin/run_checklist`: `config-layer.toml` for anything touching the store,
-  workspace or the Red import, `smoke.toml` for routine dev releases. They cover only what
+  workspace or the Red import, `menus.toml` for menu controls, `menu_sessions` persistence,
+  reload and cleanup, `smoke.toml` for routine dev releases. They cover only what
   automation cannot (real `settings.json`, live guild permissions, real iNat responses, restarts) -
   so when a manual step fails, add the automated test that would have caught it and then narrow or
   delete the step.
@@ -308,17 +309,21 @@
 - `build_user_profile()` calls `is_member()` before fetching main projects on purpose; do not add a
   core reorder. The injected callback is awaited (`inspect.isawaitable`) and fetches on demand.
 - Posted menus capture a context workspace at creation; an `inatcog` reload closes that store.
-  `DiscordBaseMenu.interaction_check` revives a stale community menu after a reload when the new
-  cog has a usable workspace: it repoints the captured workspace (store and cog) and the view at
-  the live cog, so posted `TaxonMenu`/`CountMenu` social buttons keep working until their timeout.
-  If the cog was unloaded without a replacement (or its workspace failed to initialize) it seals
-  the menu with an ephemeral notice and `view=None` instead of touching the closed DB. Menu
-  timeouts are inactivity-based (constants in `dronefly.discord.menus`): community-accessible
-  `TaxonMenu` / `CountMenu` use `COMMUNITY_MENU_TIMEOUT` (24h), owner-only paginated
-  `ObservationSearchMenu` / `TaxonListMenu` use `DATA_MENU_TIMEOUT` (15m), and simple owner-only
-  menus keep `DiscordBaseMenu`'s 60s (`EmbedMenu`). Never pass `timeout=0` or `None`: in discord.py
-  `0` is falsy (no timeout at all), and views are not dropped on message delete or restart, so an
-  infinite menu leaks its view, context and cached data for the life of the process.
+  `DiscordBaseMenu._ensure_live` (called by `interaction_check`) revives a stale menu after a reload
+  when the new cog has a usable workspace: it repoints the captured workspace (store and cog) and
+  the view at the live cog, so posted menus keep working until their timeout. If the cog was
+  unloaded without a replacement (or its workspace failed to initialize) it seals the menu with an
+  ephemeral notice and `view=None` instead of touching the closed DB. Menu timeouts are
+  inactivity-based (constants in `dronefly.discord.menus`): community-accessible `TaxonMenu` /
+  `CountMenu` use `COMMUNITY_MENU_TIMEOUT` (24h); owner-only paginated menus and transient
+  `EmbedListMenu` / `SearchMenu` use `DATA_MENU_TIMEOUT` (15m); simple owner-only menus keep
+  `DiscordBaseMenu`'s 60s (`EmbedMenu`). Never pass `timeout=0` or `None`: in discord.py `0` is
+  falsy (no timeout at all), and views are not dropped on message delete or restart, so an infinite
+  menu leaks its view, context and cached data for the life of the process.
+- Reaction-based menus are retired in the 0.7.1 dev series: `inatcog` has no reaction listener or
+  `add_reaction` calls. Controls are `discord.ui` components; `SearchMenu` is owner-only and
+  transient, `EmbedListMenu(allow_any_user=True)` is transient community paging, and `,last`
+  rank lookups bridge to `TaxonMenu` (so they inherit its session persistence).
 - Posted `TaxonMenu`/`CountMenu` state is persisted so their buttons survive a **process restart**,
   not only a cog reload. `DiscordBaseMenu` takes `session_hooks` (`is_persistent()` is true only
   when hooks are set); `inatcog` passes `self.menu_sessions` (`MenuSessions`) at every
@@ -334,7 +339,8 @@
   reloads skip restore because `bot._dronefly_menu_views` (a `WeakValueDictionary`) tracks live
   views; those revive via `_revive_after_reload`. Every dispatchable item must carry an explicit
   stable `custom_id` (no random ids), and a restored menu must never open a workspace whose init
-  failed. Only the two community menus are covered; owner-only paginated menus are not persisted.
+  failed. Only `TaxonMenu`/`CountMenu` (including the `,last` bridge to `TaxonMenu`) are persisted;
+  owner-only paginated menus, `SearchMenu` and community `EmbedListMenu` paging are transient.
 
 ## Database, migration, and live checks
 - Bot DB: `data/<instance>/cogs/INatCog/workspace.db` inside the Red instance data dir, resolved with
