@@ -145,7 +145,7 @@ and scheduled `check_standby`; the `dronefly-miner` systemd timer and `taxa.db` 
 check; the Apis privileged-intent alert; later docs/checklist maintenance.
 
 **Status (2026-12-29):** reaction-menu retirement and the menu persistence/hardening
-changes are implemented in the four checkouts and awaiting the Apis `menus.toml` walk;
+changes are implemented across the checkouts and awaiting the Apis `menus.toml` walk;
 `0.7.1.dev1` is not bumped or published yet.
 
 **Publish pass:** the same matched-set bump/publish steps as *The publish pass*,
