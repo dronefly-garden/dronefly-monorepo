@@ -114,6 +114,11 @@
 - `dronefly-doc` declares `>=3.11.5,<3.15` and CI tests **3.11-3.14**, like the rest of
   the set: it takes the bot from the sibling checkout (`../dronefly`, a path source) and
   its CI checks the siblings out next to it, like `dronefly-cli` does for `dronefly-core`.
+  Read the Docs clones only the one repo, so `.readthedocs.yml`
+  (`build.jobs.post_checkout`) fetches the same five checkouts - keep the two lists in
+  step. RTD auto-disables a project's builds after 25 consecutive failures on the default
+  version (re-enabled from the RTD project settings); that is how the sibling path
+  sources took the site down from 2026-12-27 to 2026-12-29.
 - There is exactly one environment: `dronefly-monorepo/.venv`. The sibling repos (`dronefly`,
   `dronefly-core`, `dronefly-discord`, `dronefly-miner`, `dronefly-cli`) are installed editable, so
   `dronefly.core` / `dronefly.discord` / `dronefly.miner` are one implicit namespace package stitched
