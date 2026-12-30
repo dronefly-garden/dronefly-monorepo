@@ -174,7 +174,9 @@
     standby gaps, and the failover runbook), `third-party-cogs.md` (the plan to shed
     third-party Red cogs as we move off Red), `github-webhooks.md` (the GitHub webhooks
     that report every repository's changes to `#github-updates`, and the Read the Docs
-    trigger hooks), `history/cutover-0.7.md` (the 0.7 cutover
+    trigger hooks), `team-operations.md` (the parked plan for shared team maintenance: the
+    WireGuard overlay, one account and workspace per bot, the containerised primary, and team
+    access), `history/cutover-0.7.md` (the 0.7 cutover
     record: done 2026-12-27 - §1-§8 walked) and `releases/0.7.md` (the user-facing release
     post).
   - `dronefly-core/docs/` - design notes: `core-writable-workspace.md` (phase status) and

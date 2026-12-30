@@ -158,6 +158,17 @@ control (`load.off`, `load.off.delay`, `load.on`, `load.on.delay`, `shutdown.ret
 `shutdown.stayoff`, `shutdown.stop`) and driver commands (`driver.killpower`, `driver.reload`,
 `driver.reload-or-error`, `driver.reload-or-exit`).
 
+**The edge's power is separate and unmonitored (2026-12-30).** The Bell FTH hub (with its ONT)
+and `hope` sit on their own older UPS - a dumb APC with no communications channel - while
+`bgpc` is on the NUT-monitored `ec650lcd`. This plan can only see the primary's events, so a
+primary that still has power but has lost its internet (edge UPS down) is not a signal here
+today, and the edge's runtime is unknown. An intelligent, NUT-compatible UPS for the FTH/edge
+system is part of the team-operations overhaul (`dronefly-bots/docs/team-operations.md` §7); when
+it exists, the prep should consume its events too. A stopgap the operator has already used (and
+can reuse until then) is to hotspot `bgpc` through the operator's phone while physically attending
+Halifax, to get the primary briefly operational and finish the manual failover - the last failover
+needed it because the manual steps were slow, which the standby sync work removes.
+
 What the list means for this plan:
 
 - **The hardware and driver side exist.** NUT is installed and the UPS is supported; the
@@ -308,6 +319,39 @@ automatic path in the same change.
   whether the standby pulls or the primary pushes.
 - **The user-facing side of the freeze**: which commands a paused permanent write affects, the
   wording, and the notice that the bots are on the standby.
+
+### Team-maintained operations: a WireGuard overlay, per-bot workspaces, containerised production
+
+**Recorded 2026-12-30. Parked - a plan, nothing built.** The design, the verified state of
+`bgpc`/`hope`/`atutuwej`, the access matrix and the phased order of work are in
+`dronefly-bots/docs/team-operations.md`; this is the pointer.
+
+It covers: a dedicated WireGuard overlay (10.254.0.0/24) with `bgpc` as the hub - the
+Bell-supplied FTH hub can forward a UDP port to it, so `hope` (only the operator's personal SSH
+jump today) stays out of the plan; **one Unix account and one workspace per production bot**, so a
+fork or dependency bump can be staged on one bot instead of hitting all four at once (the
+2026-12-28 `wikipedia` breakage is the motivating case; automation makes four workspaces no more
+work than one); production in Docker on `bgpc`, started through the same `red@<Bot>.service`
+names the standby uses; and per-person team accounts on `bgpc` with the standby's `systemctl`
+verbs and none of `redbot`/`docker`/root. `atutuwej` stays native systemd, and its existing
+team SSH + sudoers is left as it is.
+
+Two findings besides the design: the Discord token is at rest in `core/settings.json` (0644 in a
+0755 home, and Red's JSON driver replaces the file, so a file chmod would not stick - the
+directory must be `0700`), and the `docker` group is root-equivalent, so the team never gets it.
+A constraint the split must respect: Dronefly and SeedWasp share the iNaturalist rate limiter
+today (a SQLite DB + file lock under `dronefly-core`'s per-home data dir), so splitting accounts
+would split the quota; four options are recorded (separate iNat quota pools, another backend,
+one shared SQLite dir, or leaving those two on one account), and the last two are the practical
+near-term choices. Where the standby lives is also open: `atutuwej` today, or an offer to
+colocate it at a Dronefly development team member's home facility in BC (more stable power,
+could be containerised; the operator's bias is to keep Halifax primary and move the standby,
+and that member would join the team). One hardware item sits alongside it: the FTH/edge system
+(the Bell hub, its ONT and `hope`) is on an old dumb UPS with no monitoring, so the UPS-armed
+failover plan cannot see it - replacing it with an intelligent UPS is part of the overhaul. The
+eleven open questions (hub, account names, deploy rights, host shell/`hidepid`, standby
+workspace shape, journal access, backup sets, unit names, the rate limiter, standby host, edge
+UPS) are listed in the doc.
 
 ### Dumbo and Polistes third-party cogs: smoke test on the fork
 
