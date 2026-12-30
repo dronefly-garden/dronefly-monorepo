@@ -288,3 +288,9 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
   `0.7.0.dev2` is already uploaded and PyPI leaves existing sdists in place, so
   there is no build-metadata-only devN: the next publish in the series is the
   first pax set.
+- **2026-12-30 - Dependabot alerts are the signal, not the patches.** Dependabot
+  security updates (the automated fix PRs) are off on all eight repos; a PR could only
+  rewrite one repo's `uv.lock`. Alerts stay on; handle them with the normal rollout (floor
+  or constraint, `BASE_DEPS`, every affected lock, `uv lock --check`, tests). First case:
+  miner's pyarrow alert (CVE-2026-111497) - floor `>=26.0.1` (lock resolved 27.0.0), PR
+  #3 closed unmerged.

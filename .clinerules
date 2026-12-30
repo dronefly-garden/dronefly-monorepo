@@ -296,25 +296,46 @@
   records them automatically (`auto_allow = true`, 180-day expiry) and fails on *our own*
   advisories, on a stale allowlist, or on an expired entry. Flip `auto_allow = false` when
   Dronefly approaches real users, so each new one is reviewed by hand.
-- Advisories on packages Red does not pin are ours: add a floor to `constraint-dependencies` in
-  the monorepo root **and in every member that owns a lock** (`dronefly`, `dronefly-core`,
+- Advisories on packages Red does not pin are ours. If a member declares the package, raise its
+  floor in that `pyproject.toml` (and `BASE_DEPS`) and relock every lock that carries it; if no
+  member declares it (a transitive dependency), add a floor to `constraint-dependencies` in the
+  monorepo root **and in every member that owns a lock** (`dronefly`, `dronefly-core`,
   `dronefly-discord`, `dronefly-cli`, `dronefly-miner`, `dronefly-doc`), then relock each. A
   member's lock does not inherit the root's constraints, which is how `dronefly-cli` kept a
   critical `certifi`. `dronefly-doc`'s lock was refreshed and got the floors on 2026-12-27.
-  Dependabot scans `main`, so alerts clear only once the fix has merged there.
 - Floors currently in every member lock: `certifi>=2026.10.18`, `cryptography>=50.0.0`,
   `filelock>=4.3.2,<5`, `urllib3>=2.8.0`, `virtualenv>=21.14.9`, plus `mako>=1.4.2` in the
   monorepo root and `dronefly-miner` (added 2026-12-27: Dependabot alerts on miner surfaced 40
-  `filelock` + 1 `Mako` advisories, transitively via virtualenv/alembic). `dronefly-doc` also
+  `filelock` + 1 `Mako` advisories, transitively via virtualenv/alembic). `dronefly-miner`
+  declares `pyarrow>=26.0.1` (CVE-2026-111497 advisory floor, 2026-12-30); it is the only
+  declarer, and `dronefly`, `dronefly-doc` and the root carry the floor through the miner path
+  source. `dronefly-doc` also
   carries a uv `override-dependencies = ["docutils>=0.23.1,<0.24"]`: Sphinx 9.0.4 (last for
   3.11) caps docutils at `<0.23` while the advisories are fixed in 0.23.1, and Sphinx 9.2
-  needs 3.13; the HTML build passes on the override. Dependabot alerts and automated security
-  fixes are enabled on **all eight repos**, including the `Red-DiscordBot` fork - its default
-  branch is now `dronefly/3.5` (not upstream's `V3/develop`) so alerts scan what we ship. The
-  fork's 8 alerts on Red's optional `extra-doc` / `extra-style` requirements (docutils 0.22.4,
-  black `<24`; upstream-generated files, not installed at runtime) are dismissed as `not_used`
-  - revisit when upstream bumps them. No repo has a `dependabot.yml`: alerts and security
-  fixes only, no version-update PRs.
+  needs 3.13; the HTML build passes on the override.
+- **Dependabot alerts are the signal; the automated fix PRs are not patches.** Alerts are
+  enabled on **all eight repos**, including the `Red-DiscordBot` fork - its default branch is
+  now `dronefly/3.5` (not upstream's `V3/develop`) so alerts scan what we ship. The fork's 8
+  alerts on Red's optional `extra-doc` / `extra-style` requirements (docutils 0.22.4, black
+  `<24`; upstream-generated files, not installed at runtime) are dismissed as `not_used` -
+  revisit when upstream bumps them. **Dependabot security updates** (the automated fix PRs)
+  are **disabled on all eight**: a PR can only rewrite one repo's `uv.lock`, never the floor
+  or constraint in `pyproject.toml`, so it is a to-do, never a patch; close it when the
+  rollout lands (Dependabot usually closes it itself once the fixed version is on `main`).
+  No repo has a `dependabot.yml` (that would enable version updates). The signal is the alert
+  itself: GitHub security-alert notifications or the weekly digest (Settings ->
+  Notifications), the org security overview, or
+  `gh api repos/dronefly-garden/<repo>/dependabot/alerts?state=open`. Dependabot scans
+  `main`, so alerts clear only once the fix has merged there.
+- **Handling a Dependabot alert.** An alert is per repo and per lock, so first find every
+  lock that carries the package (one lock can be vulnerable while siblings already resolve a
+  fixed version). Then roll it out like any dependency change: raise the floor in the
+  declaring repo's `pyproject.toml` and `BASE_DEPS` (`dronefly/scripts/update_dev_deps.py`),
+  or for a transitive package add/adjust the floor in `constraint-dependencies` in the root
+  and every lock-owning member whose lock carries it (above); use the advisory's first
+  patched version as the floor; relock every affected member and the root; `uv lock --check`;
+  `setup.sh test`. If published metadata changed, it reaches PyPI only in a matched-set bump
+  and publish.
 - Both checks run in `dronefly-monorepo/.github/workflows/deps.yml` and belong in a release pass.
 - Downloader installs (`[p]cog install`) are **not** supported this series. `0.7.0.dev1` is
   published (2026-12-28), so the pinned `dronefly-*` requirements resolve, but Red 3.5.26's
