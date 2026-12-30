@@ -133,9 +133,9 @@
 - Routine workspace commands go through `dronefly/setup.sh`: `test [REPO...]` (each repo's suite
   in the shared venv), `run REPO CMD...`, `cli [ARGS...]` (the Dronefly CLI from the shared
   venv), `miner [ARGS...]` (dronefly-miner, e.g. `miner build`), `lint`, `check` (every lock +
-  dep health), `shell`, plus `status`/`update`/`sync`/`init`. It lives in the `dronefly`
-  checkout and resolves the monorepo from its own location (or `--monorepo`), so it runs from
-  any directory.
+  dep health), `uplift PACKAGE VERSION` (raise a dependency floor across the workspace),
+  `shell`, plus `status`/`update`/`sync`/`init`. It lives in the `dronefly` checkout and
+  resolves the monorepo from its own location (or `--monorepo`), so it runs from any directory.
 - `uv sync` to materialize the env, `uv add` / `uv remove` to change deps, `uv lock` after any
   `pyproject.toml` change. Never hand-edit `uv.lock`.
 - Declare dependencies in the `pyproject.toml` of the repo that owns the code (`[dependency-groups] dev`,
@@ -335,7 +335,11 @@
   and every lock-owning member whose lock carries it (above); use the advisory's first
   patched version as the floor; relock every affected member and the root; `uv lock --check`;
   `setup.sh test`. If published metadata changed, it reaches PyPI only in a matched-set bump
-  and publish.
+  and publish. For a simple uplift of existing floors, `./setup.sh uplift PACKAGE VERSION`
+  automates that rollout (pyprojects and constraint-dependencies, `BASE_DEPS`,
+  `inatcog/info.json`, relocking, `uv lock --check`, no unrelated lock changes, divergence);
+  it refuses anything that is not a plain floor raise and rolls back on failure. Review with
+  `--dry-run` first; `--commit` commits each changed repo.
 - Both checks run in `dronefly-monorepo/.github/workflows/deps.yml` and belong in a release pass.
 - Downloader installs (`[p]cog install`) are **not** supported this series. `0.7.0.dev1` is
   published (2026-12-28), so the pinned `dronefly-*` requirements resolve, but Red 3.5.26's
