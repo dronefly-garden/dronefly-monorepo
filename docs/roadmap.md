@@ -142,7 +142,9 @@ justifies promotion; PyPI publishing is not deployment.
 
 **Candidates for later `0.7.1.devN`** (keep `dev1` menu-focused): standby automation
 and scheduled `check_standby`; the `dronefly-miner` systemd timer and `taxa.db` age
-check; the Apis privileged-intent alert; later docs/checklist maintenance.
+check; the Apis privileged-intent alert; the `dronefly-doc` documentation and
+screenshot refresh (backlog: *Refresh documentation screenshots and the participant
+guide (later 0.7.x)*); later docs/checklist maintenance.
 
 **Status (2026-12-29):** reaction-menu retirement and the menu persistence/hardening
 changes are implemented across the checkouts and awaiting the Apis `menus.toml` walk;

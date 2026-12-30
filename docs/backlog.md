@@ -426,6 +426,37 @@ that are not obvious, at most one example); where task-oriented, "how do I..." m
 lives for the users who do want it; and whether the app-command parameter descriptions are
 audited for the same "just enough" standard as the docstrings.
 
+### Refresh documentation screenshots and the participant guide (later 0.7.x)
+
+**Recorded 2026-12-30. Parked for a later `0.7.1.devN`.** The 2026-12-29 text pass
+(`dronefly-doc` `f11ac78`) replaced reaction-menu wording in the participant guide with
+the component buttons and select controls, but the embedded screenshots still show the
+old reaction-based UI. The docs site is due a refresh of those images (and its general
+presentation) after the 0.7.1 menu work settles.
+
+**What is dated.** `dronefly-doc/docs/guide_for_participants.rst` embeds 73 images from
+`docs/Pictures/` (many with LibreOffice export-ID names, plus `tab.jpg`,
+`searchplace.JPG`, `inatyear.jpg`, `bonapkey.jpg`, `mapkey.png`, `frenchweather.jpg`).
+The reaction-era screenshots include the taxon display buttons (`|image15|`,
+`|image16|` show the reaction row under the taxon image and `|image17|`-`|image21|`
+are the old reaction icons), the `,tab` example `|image69|` (`tab.jpg`, with the old
+`#` and emoji reactions), and `|image67|` (`searchplace.JPG`, a 2020 screenshot of the
+old `,s place` command with A/B reactions). The wiki `Home`/`Server-owner-guide` and
+`dronefly-bots` docs have no reaction-era images; this is primarily `dronefly-doc`.
+
+**When picked up:**
+
+- Take fresh screenshots on a current 0.7.1 dev instance (Apis or CuckooBee) for the
+  taxon display buttons, `,tab`/paging, search results/select and any other affected
+  examples.
+- Replace the affected files in `docs/Pictures/`, update the `.. |imageN|` substitutions
+  and captions in `guide_for_participants.rst`, and check the command examples around
+  them against the current commands.
+- Prefer descriptive filenames for new images and remove superseded ones.
+- Rebuild the Sphinx docs and check for missing/extra images and warnings.
+- This is the concrete first piece of the roadmap's "later docs/checklist maintenance"
+  candidate for `0.7.1.devN`; a wider docs refresh can follow if needed.
+
 ### Our own stats module instead of relying on commandstats
 
 **Recorded 2026-12-27**, prompted by the reaction-button `react …` failure (closed as obsolete
