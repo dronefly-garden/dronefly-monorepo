@@ -119,7 +119,9 @@ capability. (4) Housekeeping from `dronefly-bots/docs/history/cutover-0.7.md` §
 `dronefly-bots/checklists/failover.toml` (3 pre-flight + 16 steps, 35-50 min, walked by hand
 with `bin/run_checklist`); the topology and the cold-standby decision are in
 `dronefly-bots/docs/hosts.md`. It builds on the *Standby: automate the decay* item above
-(nightly refresh, scheduled `check_standby`, the drill).
+(nightly refresh, scheduled `check_standby`, the drill). The scenario matrix for the manual
+run-throughs and the team training - every failover case, how to stage it and what the
+automation must do in it - is `dronefly-bots/docs/failover-drills.md` (drafted 2026-12-30).
 
 **What an outage costs today.** The runbook needs a person, a shell and the better part of an
 hour before anyone can talk to the bots again. The data it lands on is the newest **04:00
@@ -130,10 +132,19 @@ first signal is someone noticing the bots have gone quiet.
 **1. A UPS event on the primary does the prep while the battery still has charge.** Confirmed
 2026-12-29: the primary at Halifax has a CyberPower EC650LCD under NUT, its NUT UPS name is
 `ec650lcd`, and `upsc`/`upscmd` work from `synrg@bgpc` (the instant-command list is in the
-reference block below). What is still unverified is the event side on `bgpc` - `upsmon`
+reference block below). What was still unverified was the event side on `bgpc` - `upsmon`
 raising `ONBATT` on mains loss, `LOWBATT`/`FSD` before shutdown and `ONLINE` on restoration,
-and where its `NOTIFYCMD`/`POWERDOWNFLAG` hooks point - so checking `upsmon.conf` is step
-zero. On `ONBATT`:
+and where its `NOTIFYCMD`/`POWERDOWNFLAG` hooks point - so checking `upsmon.conf` was step
+zero.
+
+**Step zero, answered 2026-12-30 (the event side is live).** The journal shows the hook
+firing: `/etc/nut/nut-notify.sh` (a world-readable stub logging `logger -t nut-notify`,
+with empty `ONBATT`/`ONLINE`/`LOWBATT` cases) ran for `ONBATT`/`ONLINE` on 2026-10-18,
+11-06, 11-07, 11-20 (that one 1h07m on battery) and 11-24, and `COMMBAD`/`COMMOK` on
+11-24 and 12-09 - so `NOTIFYCMD` is wired to it. `LOWBATT`/`FSD` have not been seen yet.
+`upsmon.conf` itself (root:nut 0640) is not readable as `synrg`: `POWERDOWNFLAG`,
+`MINSUPPLIES` and the exact `NOTIFYCMD` line still want a `sudo` read. The hook is where
+the prep goes. On `ONBATT`:
 
 - **The local fence first, because a storm that takes the power can take the uplink with it.**
   `systemctl disable` the four `red@<Bot>.service` instances and set the host's role marker to
@@ -327,6 +338,18 @@ Once the soak passes, fail back:
 - **Unfreeze last.** Permanent workspace changes are accepted again only once the primary is
   proven to serve, with the standby's copy aligned from it. A failback that hangs halfway
   leaves the bots readable rather than half-open for writes.
+
+**The standby cannot poll the primary (2026-12-30).** `bgpc` is LAN-only and the standby
+has no route to it - `ssh redbot@bgpc` from the standby fails on the name alone, whether
+the primary is up or down (verified) - so section 4's "primary unreachable past a
+threshold", this section's live poll and `failover.toml`'s old pre-flight cannot be the
+standby's signal on this network. The signal has to ride the bundle stream instead: the
+publish is a 10-minute heartbeat; the prep writes `armed` (with the primary's own `upsc`
+state and boot id) into the manifest; silence past the threshold is "gone or cut off"
+and resumed publishes with `OL` are "back". The runbook's pre-flight now reads the
+bundle age and leaves the final confirmation to a session that can reach `bgpc` (the LAN,
+a hotspot, hope). Widen the bundle for the heartbeat and settle the split-brain guard
+with it.
 
 **The hard part: one live host per token, and no split brain.** The manual guard is preflight 1
 ("if the primary answers, stop here"); the only host-role check in the repo today is
