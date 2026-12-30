@@ -98,14 +98,14 @@ is not.** The standby is aligned at the 0.7 set and `check_standby` passes all 4
 checks (`dronefly-bots/docs/hosts.md`), but it is still refreshed by hand, so "ready" decays the moment production
 is redeployed.
 
-**What remains.** (1) The nightly refresh on the standby: the tool exists - `dronefly`'s
-`setup.sh sync --from redbot@bgpc` (2026-12-27) replaces the hand-run `git fetch` +
-`git checkout <primary sha>` + `uv sync --locked`; what is left is putting it in cron on the
-standby (safe - it runs nothing) - once the transport exists: the `--from` pull needs a
-standby -> primary path the network does not have, and *Automatic failover and failback*,
-section 2, decides the transport instead (publish on the primary, apply on the standby).
-(2) `bin/check_standby` on a schedule, weekly and in the release pass, so a gap is reported
-before it is needed; the checker exits non-zero, so it can gate a release. (3) The failover
+**What remains.** (1) The refresh on the standby now has its transport: the publish/apply
+bundle (*Automatic failover and failback*, section 2 - `bin/publish_standby` and
+`bin/apply_standby` on 10-minute systemd user timers, implemented 2026-12-30), which
+replaces the `setup.sh sync --from redbot@bgpc` pull the network cannot carry; what is
+left is installing the timers on the hosts (`dronefly-bots/docs/hosts.md`, *The standby
+sync bundle*). (2) `bin/check_standby` on a schedule, weekly and in the release pass, so a
+gap is reported before it is needed; the checker exits non-zero, so it can gate a release.
+(3) The failover
 drill (`checklists/failover.toml`): stop one bot on the primary, start it on the standby,
 check a command, then reverse - a standby that has never run a bot is a plan, not a
 capability. (4) Housekeeping from `dronefly-bots/docs/history/cutover-0.7.md` §8: delete
@@ -223,9 +223,10 @@ the standing rule for that cookie.
   tarball, which is what the prep's forced backup is for. Reinstalling the cog code at restore
   is the *Backup cogs* item above and is still unsolved here.
 
-- **Transport: publish on the primary, apply on the standby (decided 2026-12-30).** The
-  network is one-way, and the sync is built to that. `bgpc` is LAN-only (public reachability
-  means a port forward on the Bell FTH hub, not set up; `team-operations.md` keeps `hope` out
+- **Transport: publish on the primary, apply on the standby (decided and implemented
+  2026-12-30).** The network is one-way, and the sync is built to that. `bgpc` is LAN-only
+  (public reachability means a port forward on the Bell FTH hub, not set up;
+  `team-operations.md` keeps `hope` out
   of plans) while `atutuwej` is public, and the direction that works is primary -> standby:
   `backup_redbot` rsyncs to it as `redbot` every night and `check_standby` ssh's in as
   `synrg`. Standby -> primary - what `setup.sh sync --from redbot@bgpc` and a standalone pull
@@ -235,27 +236,32 @@ the standing rule for that cookie.
   up) and a push that runs the sync from the primary (it cannot deliver when the primary is
   the thing that died - the case the standby exists for). So the transfer stays one-way and
   the decision splits in two: **publish** on the primary, **apply** on the standby.
-  - **Publish** - a timer on `bgpc` as `redbot`, a separate workspace-only job rather than
-    extending `backup_redbot`'s 04:00 run (this cadence is minutes; the tarball stays the
-    fallback). It writes a bundle: per bot the checkpointed `workspace.db` with
-    `menu_sessions` dropped, plus `deployed.json` - per repo the branch, HEAD and origin
-    (the three calls `setup.sh sync --from` makes today), per bot the schema version and the
-    snapshot's sha256, and a publish id and timestamp. One `rsync` to the standby over the
-    same host, user, key and invocation `backup_redbot` already uses: no new ingress, no
-    port forward, no `hope`.
-  - **Apply** - `setup.sh sync --from-bundle DIR`, or a `bin/apply_standby` beside the other
-    scripts: read the manifest locally, fetch and check out the refs from origin as `sync`
-    does today, `uv sync --locked`, refuse on a schema mismatch, replace each cold
-    instance's DB atomically, no-op when the bundle id is already applied. It needs no link
-    to the primary, so a timer on the standby can drive it (the parked cron in *Standby:
-    automate the decay*) and the last bundle is replayable after the primary is gone - the
-    property a pull cannot have at failover.
+  - **Publish** - `bin/publish_standby`, on the systemd user timer `standby-publish.timer`
+    (redbot on `bgpc`, every 10 minutes; a separate workspace-only job, not part of
+    `backup_redbot`'s 04:00 run - the tarball stays the fallback). It writes a bundle: per
+    bot the checkpointed `workspace.db` with `menu_sessions` dropped (when the table
+    exists - production's schema-5 DB predates it), plus `deployed.json` - per repo the
+    branch, HEAD and origin (the three calls `setup.sh sync --from` makes today), per bot
+    the schema version and the snapshot's sha256, and a publish id and timestamp. One
+    `rsync` to the standby over the same host, user, key and invocation `backup_redbot`
+    already uses: no new ingress, no port forward, no `hope`. A failed snapshot publishes
+    nothing - the previous bundle stays whole.
+  - **Apply** - `bin/apply_standby`, on `standby-apply.timer` (redbot on the standby,
+    every 10 minutes, two after the publish tick): read the manifest locally, fetch and
+    check out the refs from origin as `sync` does today, `uv sync --locked` when a
+    checkout changed, refuse on a schema mismatch, replace each cold instance's DB
+    atomically. It reconciles rather than replays - a run the standby already matches does
+    nothing, no applied-id bookkeeping - and needs no link to the primary, so the last
+    bundle is replayable after the primary is gone, the property a pull cannot have at
+    failover. It refuses while a Red instance runs on the host and, changing nothing
+    further, on a dirty checkout, an unpushed commit or a bundle sha256 mismatch (a torn
+    or incomplete bundle).
   - **`--from host` stays.** The WireGuard overlay (`team-operations.md`) is the eventual
-    path that makes the original pull work, and then `--from` is just another ref source;
-    `check_standby` reads the same manifest (repo comparison, bundle age) in place of its
-    live ssh ref-reads. A manifest published to the origin rather than the mirror - a
-    deploy record, and the pinned-revision record the *Backup cogs* item wants - is a later
-    addition, not this.
+    path that makes the original pull work, and then `--from` is just another ref source.
+    `bin/check_standby` reads the same manifest - the bundle-age check and the repo
+    comparison against it, in place of its live ssh ref-reads. A manifest published to
+    the origin rather than the mirror - a deploy record, and the pinned-revision record
+    the *Backup cogs* item wants - is a later addition, not this.
 
 **3. No revived persistent interactions on the standby (decided).** Posted-menu state is not
 carried to the standby. The operator's bias, recorded as the plan's rule: the discontinuity a
@@ -352,8 +358,8 @@ automatic path in the same change.
 - **Whether the UPS events reach the standby at all** - the storm may cut the uplink before the
   power - and what the standby does when the prep never arrived (fail over on the timeout, on
   the older snapshot).
-- **Sync cadence and transport**: the transport is decided (publish-and-apply, section 2);
-  the publish cadence is still to choose.
+- **Sync cadence and transport**: decided and implemented (section 2) - publish and apply
+  as 10-minute systemd user timers.
 - **The user-facing side of the freeze**: which commands a paused permanent write affects, the
   wording, and the notice that the bots are on the standby.
 
