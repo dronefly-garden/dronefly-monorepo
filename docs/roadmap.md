@@ -146,6 +146,12 @@ check; the Apis privileged-intent alert; the `dronefly-doc` documentation and
 screenshot refresh (backlog: *Refresh documentation screenshots and the participant
 guide (later 0.7.x)*); later docs/checklist maintenance.
 
+**Parked until after the 0.7.1 release** (revisit then, one at a time):
+`docs/dev-tooling.md` (prek, then coverage with goals, then ruff/nox/dotenv evaluated
+one at a time), `docs/ebirdcog-split.md` (move `ebirdcog` to its own repo so `dronefly`
+is `inatcog`-only), and `dronefly-bots/docs/live-harness.md` (a bot-token driver harness
+for the live gateway checklist steps). Recorded 2026-12-30; no code changes yet.
+
 **Status (2026-12-29):** reaction-menu retirement and the menu persistence/hardening
 changes are implemented across the checkouts and awaiting the Apis `menus.toml` walk;
 `0.7.1.dev1` is not bumped or published yet.
