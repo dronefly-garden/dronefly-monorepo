@@ -349,7 +349,10 @@ state and boot id) into the manifest; silence past the threshold is "gone or cut
 and resumed publishes with `OL` are "back". The runbook's pre-flight now reads the
 bundle age and leaves the final confirmation to a session that can reach `bgpc` (the LAN,
 a hotspot, hope). Widen the bundle for the heartbeat and settle the split-brain guard
-with it.
+with it. **Decided 2026-12-30:** a WireGuard overlay with the standby as hub
+(`dronefly-bots/docs/standby-overlay.md`) - once it is up, the standby's live poll works
+over `10.254.0.11`; the heartbeat in the bundle stays as the layer that survives the
+overlay being down.
 
 **The hard part: one live host per token, and no split brain.** The manual guard is preflight 1
 ("if the primary answers, stop here"); the only host-role check in the repo today is
