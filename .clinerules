@@ -163,6 +163,19 @@
 ## Style
 - Existing conventions: black (`py311`), flake8 `max-line-length = 100`, pylint, pre-commit hooks,
   `AGPL-3.0-or-later` where headers already exist.
+- **Escape the data, not our markup.** Discord renders Markdown in messages, embeds (titles
+  included) and inside a masked link's text (`[*Corvus corax*](url)` italicizes), so the
+  *short name fields* iNat does not render as Markdown (user names/logins, taxon and common
+  names, matched terms, place names, project titles, place guesses, status names/authorities)
+  go through `escape_markdown` before any Markdown we add — italics, links, bold. The
+  *long-text fields* iNat itself renders as Markdown (observation and project descriptions
+  via `html2markdown`; user-profile/place descriptions, comments, identifications when we
+  render them) pass through unescaped. Select option labels/descriptions and autocomplete
+  choices are plain text with no Markdown at all — no escapes, no italics
+  (`format_user_name(..., with_escapes=False)`, `format_taxon_name(..., with_italics=False)`).
+  Some Discord accounts currently show a backslash escape inside a masked link's text
+  literally (SyntheticBee vs. SyntheticDucky); we keep escaping for correctness rather than
+  dropping it for one account's parser.
 
 ## Repo layout & docs
 - `dronefly-monorepo` is the workspace root: `.clinerules`, the shared `uv.lock`, and the
