@@ -35,18 +35,21 @@ async def callback(self, interaction: discord.Interaction):
     view = self.view
     taxon = view.select_taxon.taxon()
     if taxon:
-        await interaction.response.defer()
         ctx = copy(self.view.ctx)
         ctx.interaction = interaction
         taxon_command = view.ctx.bot.get_command("taxon")
-        await taxon_command(ctx, query=str(taxon.id))
+        await taxon_command(ctx, taxon=str(taxon.id))
 ```
 
 - `ShowTaxonButton` (`menus.py:312`) does exactly this in its callback;
   `ShowObservationButton` (`menus.py:292`) calls the cog-supplied
   `obs_command(ctx, query=str(observation.uri))`. Both live on `TaxonListMenu` /
   `ObservationSearchMenu`: the new menus already "select a result, then open that
-  result's display".
+  result's display". The button does not defer: the bridged command defers itself
+  with the copied context. The taxon id goes in the `taxon` argument because the
+  copied context carries the interaction, and the `taxon` command then parses the
+  taxon and query arguments separately: an id passed as `query` leaves `taxon` empty
+  and raises `EmptyArgument`.
 - The social controls on `TaxonMenu` / `CountMenu` (`UserButton`, `QueryUserButton`,
   `HomePlaceButton`, `QueryPlaceButton`, `TaxonomyButton`; `menus.py:639-850`) are the
   button descendants of the old `self`/`user`/`home`/`place`/`taxonomy` reactions.
