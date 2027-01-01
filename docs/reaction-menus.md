@@ -228,13 +228,15 @@ async def callback(self, interaction: discord.Interaction):
    it in a new display through the existing bridge pattern (matching `TaxonListMenu`
    and `ObservationSearchMenu`).
 6. Select option labels and descriptions are plain text: Discord does not render Markdown
-   in a select, so escapes and italics would show literally there. `inatcog.search`
-   returns a `SearchResult` carrying both the embed `text` line (iNat data escaped before
-   any Markdown markup we add, italics included) and the plain `label` / URL `description`
-   for the select option; `make_search_option` reads those fields instead of parsing the
-   Markdown line back out of it. `format_taxon_name` keeps its rank prefix and trinomial
-   abbreviation without italics, so same-named taxa at different ranks (e.g. Genus vs.
-   Section *Taraxacum*) stay distinct in selects and autocomplete choices.
+   in a select, so escapes and italics would show literally there. It also renders a masked
+   link's text literally in an *embed* (`a.say` link text renders markup and escapes;
+   `a.embed test` shows them as typed), so the search embed's link label is the same plain
+   text as the select option. `inatcog.search` returns a `SearchResult` carrying both the
+   embed `text` line and the plain `label` / URL `description` for the option;
+   `make_search_option` reads those fields instead of parsing the Markdown line back out of
+   it. `format_taxon_name` keeps its rank prefix and trinomial abbreviation without italics,
+   so same-named taxa at different ranks (e.g. Genus vs. Section *Taraxacum*) stay distinct
+   in selects and autocomplete choices.
 
 ## Not in scope
 

@@ -163,19 +163,24 @@
 ## Style
 - Existing conventions: black (`py311`), flake8 `max-line-length = 100`, pylint, pre-commit hooks,
   `AGPL-3.0-or-later` where headers already exist.
-- **Escape the data, not our markup.** Discord renders Markdown in messages, embeds (titles
-  included) and inside a masked link's text (`[*Corvus corax*](url)` italicizes), so the
-  *short name fields* iNat does not render as Markdown (user names/logins, taxon and common
-  names, matched terms, place names, project titles, place guesses, status names/authorities)
-  go through `escape_markdown` before any Markdown we add — italics, links, bold. The
-  *long-text fields* iNat itself renders as Markdown (observation and project descriptions
-  via `html2markdown`; user-profile/place descriptions, comments, identifications when we
-  render them) pass through unescaped. Select option labels/descriptions and autocomplete
-  choices are plain text with no Markdown at all — no escapes, no italics
-  (`format_user_name(..., with_escapes=False)`, `format_taxon_name(..., with_italics=False)`).
-  Some Discord accounts currently show a backslash escape inside a masked link's text
-  literally (SyntheticBee vs. SyntheticDucky); we keep escaping for correctness rather than
-  dropping it for one account's parser.
+- **Escape data in plain text; keep embed link text plain.** Discord renders Markdown in
+  messages, in embed titles (`,t corvus` italics render) and inside a masked link's text in a
+  *message* (`[*Corvus corax*](url)` italicizes; some accounts, SyntheticBee vs. SyntheticDucky,
+  still show a backslash escape literally there), but an *embed's* masked-link text is literal:
+  italics and backslash escapes inside `[text](url)` show as typed in an embed description,
+  field or title (verified with `a.embed test` vs `a.say`). So:
+  - the *short name fields* iNat does not render as Markdown (user names/logins, taxon and
+    common names, matched terms, place names, project titles, place guesses, status
+    names/authorities) go through `escape_markdown` wherever the text is not inside a link
+    (`format_user_name`, `format_taxon_name(..., with_escapes=True)`);
+  - a link's text in an embed is plain data with no Markdown and no escapes (`format_link`,
+    `format_user_link`, `format_taxon_name(..., with_italics=False, with_escapes=False)`);
+  - iNat *long-text fields* iNat itself renders as Markdown (observation and project
+    descriptions via `html2markdown`; user-profile/place descriptions, comments,
+    identifications when we render them) pass through unescaped;
+  - select option labels/descriptions and autocomplete choices are plain text with no
+    Markdown at all (`format_user_name(..., with_escapes=False)`,
+    `format_taxon_name(..., with_italics=False, with_escapes=False)`).
 
 ## Repo layout & docs
 - `dronefly-monorepo` is the workspace root: `.clinerules`, the shared `uv.lock`, and the
