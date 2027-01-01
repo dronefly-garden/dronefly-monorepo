@@ -4,23 +4,28 @@ Status: living plan, started 2026-12-28. Each decision carries the reason it was
 taken so the next person does not relitigate it; small parked items stay in
 `backlog.md`, operations in `dronefly-bots/docs/`, design in `dronefly-core/docs/`.
 
-## Where we are (2026-12-28)
+## Where we are (2027-01-01)
 
 - Production (Dronefly and SeedWasp) and the standby run the 0.7 set since the
-  cutover on 2026-12-27 (`dronefly-bots/docs/history/cutover-0.7.md`).
-- **`0.7.0.dev3` is the published set** (PyPI, 2026-12-28) for the four libraries:
-  `dronefly-core`, `dronefly-discord`, `dronefly-cli`, `dronefly-miner`. `0.7.0.dev2`
-  was the second publish and `0.7.0.dev1` the first, earlier the same day. `dev3`
-  carries the team-framing docs and metadata, the corrected Downloader notes, and
-  the first pax sdists. **Production and the standby stay on `0.7.0.dev1`**:
-  nothing since `.dev1` changes bot behaviour. `dronefly` (the bot and its cogs) is
-  not a PyPI package (`[tool.uv] package = false`) and `dronefly-doc` is not
-  published; neither is needed for an install.
-- The `v0.7.0.dev1` tags were advanced to the publish commits and force-pushed so
-  tag == published artifact; `v0.7.0.dev2` marks the second publish and
-  `v0.7.0.dev3` the third.
-- **A plain install of the CLI lands on the 0.7 set** (2026-12-28): the pre-0.7
-  stable releases of `dronefly-cli` were deleted from PyPI, so
+  cutover on 2026-12-27 (`dronefly-bots/docs/history/cutover-0.7.md`). They stay
+  on their deployed refs (`0.7.0.dev1`) until a checklist report justifies
+  promotion; the 0.7.1 menus change bot behaviour, so moving them is a real
+  deployment, not a formality.
+- **`0.7.1.dev1` is the published set** (PyPI, 2027-01-01) for the four libraries:
+  `dronefly-core`, `dronefly-discord`, `dronefly-cli`, `dronefly-miner`. It opens
+  the 0.7.1 dev series and carries the reaction-menu retirement (views and selects
+  replace every reaction control, `SearchMenu` included), posted-menu persistence
+  and restore across restarts, reload revival and stale sealing, the persistent
+  inactive-menu fallback for unpersisted menus, the Markdown escaping fixes, the
+  `menu_sessions` store in `dronefly-core`, and miner's `pyarrow` floor. The four
+  earlier publishes were `0.7.0.dev1`-`.dev3` (2026-12-28). `dronefly` (the bot and
+  its cogs) is not a PyPI package (`[tool.uv] package = false`) and `dronefly-doc`
+  is not published; neither is needed for an install.
+- Tags: `v0.7.1.dev1` marks this publish in all seven repos; the `v0.7.0.dev1`
+  tags were advanced to that publish's commits and force-pushed (tag == published
+  artifact), and `v0.7.0.dev2` / `.dev3` mark the second and third publishes.
+- **A plain install of the CLI lands on the 0.7.1 set** (checked 2027-01-01): the
+  pre-0.7 stable releases of `dronefly-cli` were deleted from PyPI, so
   `pip install dronefly-cli` and `uv pip install dronefly-cli` resolve
   the current dev version (and `dronefly-core` at the same version through its
   exact pin) with no flags. `uvx --from dronefly-cli dronefly` still needs
@@ -49,16 +54,16 @@ final release to prefer.
   finals left, both tools fall back to the highest pre-release: verified with a
   throwaway local index holding only `1.0.0.dev1`, then against PyPI -
   `pip install dronefly-cli` in a clean venv, and `uv pip install`, both give
-  `dronefly-cli 0.7.0.dev1` + `dronefly-core 0.7.0.dev1` (now `.dev2`), and
+  `dronefly-cli 0.7.0.dev1` + `dronefly-core 0.7.0.dev1` (now `0.7.1.dev1`), and
   `dronefly --help` runs.
 - **`uvx` still needs `--prerelease=allow`**, and so does `uv pip compile`; that
   is a uv policy difference about the transitive pre-release pin, not something
   the published metadata can fix. The README documents it.
 - **Rule for future releases:** while `dronefly-cli` is on a dev series it must
   have **no live final releases**, or a bare install silently goes back to a
-  final. Publishing the 0.7.0 final ends the special case (a final wins by
+  final. Publishing the 0.7.1 final ends the special case (a final wins by
   itself), and a later `0.8.0.devN` needs the same treatment - decide then
-  whether to delete the 0.7.x finals or to point the README at `--pre`.
+  whether to delete the 0.7.1 finals or to point the README at `--pre`.
 
 ## The 0.7 series
 
@@ -83,36 +88,36 @@ adopters. That sets the bar: quality, clarity and a coherent story, not features
 **Out of scope for 0.7:** new user-facing features; anything that would make the
 CLI a user-facing product (see 0.8).
 
-### Decision (2026-12-28): a stable 0.7.0 may depend on upstream prereleases
+### Decision (2026-12-28): a stable 0.7.1 may depend on upstream prereleases
 
 `dronefly-core`/`dronefly-discord` require `pyinaturalist>=1.0.0.dev3` and
 `dronefly-miner` requires `pyinaturalist-convert>=0.10.0.dev0`; both are
-prerelease-only upstream today. Accepted for the 0.7.0 final, on condition that
+prerelease-only upstream today. Accepted for the 0.7.1 final, on condition that
 **the caveat is stated up front** - in the release post and on the package pages:
-"0.7.0 requires unreleased upstream prereleases". (pip and uv resolve them
+"0.7.1 requires unreleased upstream prereleases". (pip and uv resolve them
 because the specifier itself names a prerelease.)
 
 Consequence: **Red 3.6 is not a 0.7 blocker.** It gates only the Cog Index /
 Downloader restore, which the 0.7 release note already confines to "0.7 goes back
 on the Index with Red 3.6". The same applies to the upstream 1.0.0 / 0.10.0
-finals: if they ship first, raise the floors and drop the caveat; if not, 0.7.0
-goes out without them.
+finals: if they ship first, raise the floors and drop the caveat; if not, the
+0.7.1 final goes out without them.
 
 ### Escape hatch: 0.7 → 0.8 (cut-off 2027-01-31)
 
 0.7 is not to drag. If the quality list is not done by **2027-01-31**, cut
-`0.7.0` from whatever the dev series holds, move the stragglers to `0.7.1` or
+`0.7.1` from whatever the dev series holds, move the stragglers to `0.7.2` or
 0.8, and open `0.8.0.dev1` (a new MINOR base across the matched set, monorepo
 root tracking it). The escape costs only the release-note edit described above,
 so there is no reason to let 0.7 become a siege.
 
 ### Closing the series
 
-Bump the matched base to `0.7.0` in all six components, the pins,
+Bump the matched base to `0.7.1` in all six components, the pins,
 `inatcog/info.json` and `BASE_DEPS`, relock each member and the root,
 `setup.sh check`, `setup.sh test`, `setup.sh lint`, walk `smoke.toml` on Apis,
 publish (§*The publish pass*), then post `dronefly-bots/docs/releases/0.7.md`
-(the note written for the dev1 cutover; it needs a 0.7.0 pass).
+(the note written for the dev1 cutover; it needs a 0.7.1 pass).
 
 ## The 0.7.1 dev series (started 2026-12-29)
 
@@ -152,13 +157,28 @@ one at a time), `docs/ebirdcog-split.md` (move `ebirdcog` to its own repo so `dr
 is `inatcog`-only), and `dronefly-bots/docs/live-harness.md` (a bot-token driver harness
 for the live gateway checklist steps). Recorded 2026-12-30; no code changes yet.
 
-**Status (2026-12-29):** reaction-menu retirement and the menu persistence/hardening
-changes are implemented across the checkouts and awaiting the Apis `menus.toml` walk;
-`0.7.1.dev1` is not bumped or published yet.
+**Status (2027-01-01):** reaction-menu retirement and the menu persistence/hardening
+changes are implemented and **`0.7.1.dev1` is published** (2027-01-01, `uv publish`
+from the bumped `main` heads; tags `v0.7.1.dev1`). Checked from the index with a
+fresh uv cache, the bare CLI install resolves `0.7.1.dev1`, and `uvx
+--prerelease=allow` runs. The **checklists were deferred to the production move**,
+not run before this publish: `menus.toml`'s last recorded walk is
+`dronefly-bots/reports/menus-20270101T190425Z.md` (15 passed, 0 failed, 3 skipped -
+before the inactive-menu commit, whose new `persistence.inactive` step was
+spot-checked by hand). Walk `menus.toml` (with that step), `smoke.toml` and
+`config-layer.toml` (the core workspace store gained the `menu_sessions` methods)
+when promoting Dronefly/SeedWasp/the standby, and record the reports before moving
+them; publishing is not deployment.
 
 **Publish pass:** the same matched-set bump/publish steps as *The publish pass*,
 substituting `0.7.1.dev1`; every later in-series publish bumps only what changed and
 stays a dev release. No public release note until a final `0.7.1` is considered.
+
+**Decision (2027-01-01): 0.7.1 is the release line; there is no 0.7.0 final.** The
+0.7.1 base exists to mark the menu and workspace changes (reaction menus retired,
+posted-menu persistence, the `menu_sessions` store) rather than to keep a 0.7.0
+final in reserve, so the final cut from this series is `0.7.1` and the escape-hatch
+and closing-the-series steps above target it.
 
 **Decision (2026-12-29):** include reaction-menu retirement in 0.7.1, before
 finishing persistence/hardening; the operator accepted deferring the latter to keep
@@ -208,7 +228,7 @@ It needs published packages (now true) and a lifecycle story first.
 None of these parked plans is on the immediate horizon for the 0.7.x or 0.8.x
 releases; revisit later.
 
-## The publish pass (repeat for 0.7.0)
+## The publish pass (repeat for 0.7.1)
 
 What the first pass (2026-12-28) had to fix, kept as a checklist:
 
@@ -300,3 +320,11 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
   or constraint, `BASE_DEPS`, every affected lock, `uv lock --check`, tests). First case:
   miner's pyarrow alert (CVE-2026-111497) - floor `>=26.0.1` (lock resolved 27.0.0), PR
   #3 closed unmerged.
+- **2027-01-01 - publish `0.7.1.dev1`.** Opens the 0.7.1 dev series so the menu and
+  workspace changes show up in the package version (they change bot behaviour, not
+  just docs); the matched set, pins, `inatcog/info.json` and `BASE_DEPS` all bump.
+  Production and the standby stay on `0.7.0.dev1`; the checklists are walked at the
+  production move, not before the publish.
+- **2027-01-01 - 0.7.1 is the release line; no 0.7.0 final.** The next final cut from
+  this series is `0.7.1`, so the escape hatch (2027-01-31) and closing-the-series steps
+  target it and the "0.7.0 final" references are gone.
