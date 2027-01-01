@@ -232,7 +232,9 @@ async def callback(self, interaction: discord.Interaction):
    `SearchResult` with the Markdown `text` for the embed and a plain `label` /
    `description` for the option (taxa without `with_italics`, user names without
    `escape_markdown`); `make_search_option` reads those fields instead of parsing the
-   Markdown line back out of it.
+   Markdown line back out of it. `format_taxon_name` keeps its rank prefix and trinomial
+   abbreviation without italics, so same-named taxa at different ranks (e.g. Genus vs.
+   Section *Taraxacum*) stay distinct in selects and autocomplete choices.
 
 ## Not in scope
 
