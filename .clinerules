@@ -439,6 +439,15 @@
   stable `custom_id` (no random ids), and a restored menu must never open a workspace whose init
   failed. Only `TaxonMenu`/`CountMenu` (including the `,last` bridge to `TaxonMenu`) are persisted;
   owner-only paginated menus, `SearchMenu` and community `EmbedListMenu` paging are transient.
+  A transient menu's view dies at a restart, so a press on its leftover components has no view to
+  dispatch to and the client reports that the bot did not respond. `INatCog.initialize()` therefore
+  registers persistent fallback views once per bot (`dronefly.discord.menus.add_inactive_menu_views`,
+  guarded by `bot._dronefly_inactive_menu_views`; discord.py looks a per-message view up first, so
+  live and restored menus are unaffected). They carry every dispatchable menu `custom_id`
+  (`MENU_BUTTON_CUSTOM_IDS`/`MENU_SELECT_CUSTOM_IDS` plus inatcog's `SEARCH_MENU_*_CUSTOM_IDS`; the
+  guard tests keep the id lists in step with the items) and answer with the same ephemeral
+  `INACTIVE_MENU_NOTICE` as `_seal_stale`, then clear the message's components. Adding a menu item
+  means adding its id to one of those sets.
 
 ## Database, migration, and live checks
 - Bot DB: `data/<instance>/cogs/INatCog/workspace.db` inside the Red instance data dir, resolved with

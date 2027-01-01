@@ -240,6 +240,14 @@ async def callback(self, interaction: discord.Interaction):
    it. `format_taxon_name` keeps its rank prefix and trinomial abbreviation without italics,
    so same-named taxa at different ranks (e.g. Genus vs. Section *Taraxacum*) stay distinct
    in selects and autocomplete choices.
+7. Unpersisted menus do not die silently after a restart. Their leftover components have no
+   view to dispatch to (the client says "Apis didn't respond in time"), so `initialize()`
+   registers persistent fallback views once per bot (`dronefly.discord.menus.
+   add_inactive_menu_views`) for every dispatchable menu `custom_id`. discord.py looks a
+   per-message view up first, so live and restored menus are unaffected; an orphaned press
+   gets the ephemeral `INACTIVE_MENU_NOTICE` ("This menu is no longer active. Please run the
+   command again.") and the message's components are cleared. Checked on Apis by
+   `menus.toml` `persistence.inactive`.
 
 ## Not in scope
 
