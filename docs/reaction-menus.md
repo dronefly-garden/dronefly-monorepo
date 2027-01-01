@@ -227,6 +227,12 @@ async def callback(self, interaction: discord.Interaction):
 5. A select records the chosen result; a separate white check-mark action button opens
    it in a new display through the existing bridge pattern (matching `TaxonListMenu`
    and `ObservationSearchMenu`).
+6. Select option labels and descriptions are plain text: Discord does not render Markdown
+   in a select, so escapes and italics show literally. `inatcog.search` returns a
+   `SearchResult` with the Markdown `text` for the embed and a plain `label` /
+   `description` for the option (taxa without `with_italics`, user names without
+   `escape_markdown`); `make_search_option` reads those fields instead of parsing the
+   Markdown line back out of it.
 
 ## Not in scope
 
