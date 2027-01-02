@@ -163,6 +163,31 @@ crontab entry, so the bot hosts have no crontab jobs left. Units and scripts are
 `dronefly-bots` (`systemd/`, `bin/`, `docs/hosts.md` *Scheduled host jobs*); installing the
 timers on the hosts is the operator's step. `dev2` is not bumped or published yet.
 
+**Also in `dev2` (recorded 2027-01-02): the standby gets `taxa.db` by transfer from the
+primary, not a local rebuild.** `atutuwej` is an 80 GB / 4 GB RAM / 2 vCPU VPS - well
+below a build's spec (~30 GiB of disk: the ~28 GB `inaturalist-observations.dwca.zip`
+plus the ~660 MB taxonomy archive and the intermediates; a build takes about half an hour
+on a Ryzen 7 255 / 32 GB / NVMe) for a database that weighs under 800 MB, and the archive
+cache on a cold standby buys nothing. The primary builds `taxa.db` daily anyway and its
+FTH connection pushes 800 MB in a few minutes - most likely less time than the standby
+would take to rebuild it directly. So back out the standby side of the miner timer:
+
+- push `~/.local/share/dronefly-miner/taxa.db` from the primary after its nightly build,
+  over the one working network direction (primary -> standby, like `bin/publish_standby`
+  and `backup_redbot`), replacing the standby's file atomically on arrival (rsync's
+  default temp-file-and-rename, or a `.building` + `replace()` step) so a running bot's
+  autocompleter never reads a half-written DB - and copy a consistent snapshot
+  (checkpoint first, or sqlite's backup API): the built DB is WAL-mode;
+- disable `dronefly-miner.timer` on the standby and delete its archives,
+  `inaturalist-taxonomy.dwca/` and `taxon_aggregates.parquet` (~30 GB freed), keeping only
+  `taxa.db`;
+- `bin/check_standby`'s `jobs` group: stop requiring `dronefly-miner.timer` on the
+  standby, and check the standby's `taxa.db` against the primary's (size or hash, not
+  only age; the 35-day threshold stays as the backstop);
+- `checklists/failover.toml`: enable `dronefly-miner.timer` on whichever host becomes the
+  primary (as it already does for `backup-redbot.timer`); the ex-standby then builds its
+  own DB and becomes the pusher.
+
 **Parked until after the 0.7.1 release** (revisit then, one at a time):
 `docs/dev-tooling.md` (prek, then coverage with goals, then ruff/nox/dotenv evaluated
 one at a time), `docs/ebirdcog-split.md` (move `ebirdcog` to its own repo so `dronefly`
@@ -341,3 +366,10 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
   Verified with `smoke.toml` plus selective menus/config-layer steps rather than full
   checklist walks; the full menus and config-layer walks and the failover drill stay
   open.
+- **2027-01-02 - the standby's `taxa.db` comes from the primary by transfer, not a local
+  build.** The current `atutuwej` VPS has 80 GB disk, 4 GB RAM and 2 vCPUs - far below
+  what a build needs, and not worth buying more for a <800 MB database whose only job on a
+  cold standby is to be current. The primary already builds it daily and can upload it
+  over FTH faster than the standby could build it; the standby's ~29 GB observation
+  archive cache goes away. Units and `check_standby` checks change in the `dev2` pass
+  above.

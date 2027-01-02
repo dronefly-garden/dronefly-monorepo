@@ -798,6 +798,15 @@ remain on the bot hosts.
    dev host's current `synrg` cron entry is broken anyway: `scripts/dronefly-miner.sh`
    defaults `REPO_DIR` to `$HOME/dronefly-monorepo`, which moved to `~/work`.)
 
+**Reversed for the standby (2027-01-02):** the standby is not to build `taxa.db` at all.
+`atutuwej` is an 80 GB disk / 4 GB RAM / 2 vCPU VPS, the build needs ~30 GiB of disk while
+downloading, and the ~29 GB observation archive cache is dead weight on a cold standby for
+a database under 800 MB. The primary pushes its built `taxa.db` after the nightly build
+instead (it already builds it; over FTH the upload beats a standby rebuild). So the
+standby's `dronefly-miner.timer` comes out, the archives are deleted there, and the `jobs`
+checks change with it - see `docs/roadmap.md`, the `0.7.1.dev2` scope. The open standby
+rebuild in step 2 is superseded by the first push.
+
 Note the build is safe to schedule while the bot serves reads: `load_fts_data()` builds
 `taxa.db.building` and `replace()`s `taxa.db` atomically; keep that invariant if the build code
 is touched. Downloads only happen when the upstream DWC-A archives are newer (7-day
