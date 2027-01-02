@@ -4,13 +4,16 @@ Status: living plan, started 2026-12-28. Each decision carries the reason it was
 taken so the next person does not relitigate it; small parked items stay in
 `backlog.md`, operations in `dronefly-bots/docs/`, design in `dronefly-core/docs/`.
 
-## Where we are (2027-01-01)
+## Where we are (2027-01-02)
 
-- Production (Dronefly and SeedWasp) and the standby run the 0.7 set since the
-  cutover on 2026-12-27 (`dronefly-bots/docs/history/cutover-0.7.md`). They stay
-  on their deployed refs (`0.7.0.dev1`) until a checklist report justifies
-  promotion; the 0.7.1 menus change bot behaviour, so moving them is a real
-  deployment, not a formality.
+- Production (Dronefly and SeedWasp; Dumbo and Polistes do not load `inatcog`) and the
+  standby **run `0.7.1.dev1` since the promotion on 2027-01-02** - the first production
+  move since the 0.7 cutover (2026-12-27, `dronefly-bots/docs/history/cutover-0.7.md`).
+  Both hosts are on the same `main` heads and `check_standby --remote` from the primary
+  passes **53 checks, 0 failed** (`dronefly-bots/docs/hosts.md`, *After the 0.7.1.dev1
+  promotion*). Verified with `smoke.toml` run from the `redbot` account on the primary
+  plus selective `menus.toml`/`config-layer.toml` steps; the full menus and config-layer
+  walks and the `failover.toml` drill were not run and stay open.
 - **`0.7.1.dev1` is the published set** (PyPI, 2027-01-01) for the four libraries:
   `dronefly-core`, `dronefly-discord`, `dronefly-cli`, `dronefly-miner`. It opens
   the 0.7.1 dev series and carries the reaction-menu retirement (views and selects
@@ -157,18 +160,14 @@ one at a time), `docs/ebirdcog-split.md` (move `ebirdcog` to its own repo so `dr
 is `inatcog`-only), and `dronefly-bots/docs/live-harness.md` (a bot-token driver harness
 for the live gateway checklist steps). Recorded 2026-12-30; no code changes yet.
 
-**Status (2027-01-01):** reaction-menu retirement and the menu persistence/hardening
-changes are implemented and **`0.7.1.dev1` is published** (2027-01-01, `uv publish`
-from the bumped `main` heads; tags `v0.7.1.dev1`). Checked from the index with a
-fresh uv cache, the bare CLI install resolves `0.7.1.dev1`, and `uvx
---prerelease=allow` runs. The **checklists were deferred to the production move**,
-not run before this publish: `menus.toml`'s last recorded walk is
-`dronefly-bots/reports/menus-20270101T190425Z.md` (15 passed, 0 failed, 3 skipped -
-before the inactive-menu commit, whose new `persistence.inactive` step was
-spot-checked by hand). Walk `menus.toml` (with that step), `smoke.toml` and
-`config-layer.toml` (the core workspace store gained the `menu_sessions` methods)
-when promoting Dronefly/SeedWasp/the standby, and record the reports before moving
-them; publishing is not deployment.
+**Status (2027-01-02):** `0.7.1.dev1` is published (2027-01-01, tags `v0.7.1.dev1`)
+**and promoted**: production and the standby run it since 2027-01-02
+(`dronefly-bots/docs/hosts.md`, *After the 0.7.1.dev1 promotion*; `check_standby
+--remote`: 53 passed, 0 failed). The promotion was verified with `smoke.toml` from the
+`redbot` account on the primary plus selective `menus.toml` and `config-layer.toml`
+steps, not full walks. Still open: the full `menus.toml` (with the new
+`persistence.inactive` step), the full `config-layer.toml` (core's workspace store
+gained the `menu_sessions` methods), and the `failover.toml` drill.
 
 **Publish pass:** the same matched-set bump/publish steps as *The publish pass*,
 substituting `0.7.1.dev1`; every later in-series publish bumps only what changed and
@@ -328,3 +327,8 @@ What the first pass (2026-12-28) had to fix, kept as a checklist:
 - **2027-01-01 - 0.7.1 is the release line; no 0.7.0 final.** The next final cut from
   this series is `0.7.1`, so the escape hatch (2027-01-31) and closing-the-series steps
   target it and the "0.7.0 final" references are gone.
+- **2027-01-02 - promote `0.7.1.dev1` to production and the standby.** Both hosts to
+  the same `main` heads; `check_standby --remote` from the primary: 53 passed, 0 failed.
+  Verified with `smoke.toml` plus selective menus/config-layer steps rather than full
+  checklist walks; the full menus and config-layer walks and the failover drill stay
+  open.

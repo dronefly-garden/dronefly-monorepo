@@ -94,16 +94,14 @@ series). Item (1) needs no fork patch and comes first either way.
 ### Standby: automate the decay (nightly refresh, weekly check_standby) and drill it
 
 **Recorded 2026-12-23 with the standby item; the align pass is done, but the automation
-is not.** The standby is aligned at the 0.7 set and `check_standby` passes all 49
-checks (`dronefly-bots/docs/hosts.md`), but it is still refreshed by hand, so "ready" decays the moment production
-is redeployed.
+is not.** The standby tracks production's `main` heads since the 0.7.1.dev1 promotion
+(2027-01-02) and `check_standby` passes all 53 checks (`dronefly-bots/docs/hosts.md`).
 
-**What remains.** (1) The refresh on the standby now has its transport: the publish/apply
-bundle (*Automatic failover and failback*, section 2 - `bin/publish_standby` and
-`bin/apply_standby` on 10-minute systemd user timers, implemented 2026-12-30), which
-replaces the `setup.sh sync --from redbot@bgpc` pull the network cannot carry; what is
-left is installing the timers on the hosts (`dronefly-bots/docs/hosts.md`, *The standby
-sync bundle*). (2) `bin/check_standby` on a schedule, weekly and in the release pass, so a
+**What remains.** (1) ~~The refresh transport and its timers.~~ **Done 2026-12-30:**
+`bin/publish_standby` / `bin/apply_standby` on 10-minute systemd user timers on both
+hosts (`dronefly-bots/docs/hosts.md`, *The standby sync bundle*), verified end to end
+(9 repos and 2 bots per bundle, `repos: 8 updated`, `venv: synced`). (2) `bin/check_standby`
+on a schedule, weekly and in the release pass, so a
 gap is reported before it is needed; the checker exits non-zero, so it can gate a release.
 (3) The failover
 drill (`checklists/failover.toml`): stop one bot on the primary, start it on the standby,
