@@ -759,8 +759,11 @@ whether to fold it in or keep the scope explicit):
    instead of copying crontab lines. Delete `~/bin/dronefly-miner.sh` (and the
    `~/bin/dronefly-miner-old.sh` housekeeping item) once the timer is live.
    **Docs done 2027-01-02** (`hosts.md` *Scheduled host jobs* + steps 3 and 6,
-   `failover.toml` `publish.cron`); **the install on the two hosts and deleting the old
-   `~/bin/dronefly-miner.sh` are open** (operator).
+   `failover.toml` `publish.cron`); the **units are installed** on both hosts
+   (`dronefly-miner.timer` enabled, `check-standby.timer` on the primary; `check_standby`
+   is 58 checks). **Open:** the standby's first rebuild (`sudo systemctl start
+   dronefly-miner` - a freshly enabled timer does not backfill) and deleting the old
+   `~/bin/dronefly-miner.sh` crontab entry on the primary.
 3. Replace the crontab recipe in `dronefly-miner/README.md` with the unit install (or point
    at `dronefly-bots/systemd/`) and fix its stale `uv` path.
    **Done 2027-01-02** - and it points at `scripts/dronefly-miner.sh` for a host without the
