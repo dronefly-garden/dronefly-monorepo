@@ -745,7 +745,9 @@ and git; the 2026-12-21 frozen-mirror bug (cron exited 0 for days) is the same c
 failure - nothing asserted freshness.
 
 **When picked up** (the miner timer; the backup job is the obvious second candidate - decide
-whether to fold it in or keep the scope explicit):
+whether to fold it in or keep the scope explicit): **decided 2027-01-02 - the backup is
+folded in** as `backup-redbot.timer` (04:00, `bin/backup_redbot`), so no crontab entries
+remain on the bot hosts.
 
 1. Add `dronefly-bots/systemd/dronefly-miner.service` + `dronefly-miner.timer` next to
    `red@.service`: `User=redbot`, `Nice=19`, `After=`/`Wants=network-online.target`,
