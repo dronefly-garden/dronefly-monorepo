@@ -568,11 +568,26 @@ are the old reaction icons), the `,tab` example `|image69|` (`tab.jpg`, with the
 old `,s place` command with A/B reactions). The wiki `Home`/`Server-owner-guide` and
 `dronefly-bots` docs have no reaction-era images; this is primarily `dronefly-doc`.
 
+**Decisions so far (2027-01-02, operator over the plan; the rest is still under
+review):**
+
+- Screenshots are taken on **Dronefly** (the production bot - "the star of the show"),
+  not on Apis/CuckooBee as the earlier "when picked up" note said.
+- **Discord Basics**: drop the 12 Discord-client screenshots (they oriented iNat members
+  who had never used Discord, from the days of the server's VC events) and point at
+  Discord's own documentation instead.
+- **Set Up Your Roles**: no screenshot (the role buttons are Polistes; text is enough).
+- **Participating**: no channel-by-channel screenshots.
+- Proposal still to review: a canonical Dronefly tour in its own page (the
+  `dronefly_bot.rst` TODO) with ~9 assets (stills plus 3 GIFs of the interactive menus),
+  the participant guide trimmed to server material and Dumbo/other-bot screenshots
+  dropped, appendices A-B as text, the icon legend kept, and a `screenshots.toml`
+  checklist on Dronefly (~20 min core pass) plus an image-reference/size guard.
+
 **When picked up:**
 
-- Take fresh screenshots on a current 0.7.1 dev instance (Apis or CuckooBee) for the
-  taxon display buttons, `,tab`/paging, search results/select and any other affected
-  examples.
+- Take fresh screenshots on **Dronefly** for the taxon display buttons, `,tab`/paging,
+  search results/select and any other affected examples.
 - Replace the affected files in `docs/Pictures/`, update the `.. |imageN|` substitutions
   and captions in `guide_for_participants.rst`, and check the command examples around
   them against the current commands.
