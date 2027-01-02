@@ -103,7 +103,11 @@ hosts (`dronefly-bots/docs/hosts.md`, *The standby sync bundle*), verified end t
 (9 repos and 2 bots per bundle, `repos: 8 updated`, `venv: synced`). (2) `bin/check_standby`
 on a schedule, weekly and in the release pass, so a
 gap is reported before it is needed; the checker exits non-zero, so it can gate a release.
-(3) The failover
+**Implemented 2027-01-02:** `systemd/check-standby.{service,timer}` (weekly, primary only)
+and the `jobs` group in `bin/check_standby`; install with
+`sudo systemctl enable --now check-standby.timer` on the primary
+(`dronefly-bots/docs/hosts.md`, *Scheduled host jobs*), and keep running it in the
+release pass. (3) The failover
 drill (`checklists/failover.toml`): stop one bot on the primary, start it on the standby,
 check a command, then reverse - a standby that has never run a bot is a plan, not a
 capability. (4) Housekeeping from `dronefly-bots/docs/history/cutover-0.7.md` §8: delete
@@ -460,6 +464,15 @@ instance the same treatment.
 **Then.** Cite the alert from `intents.toml` pre-flight step 2 instead of leaving the
 tester to grep by hand.
 
+**Done 2027-01-02:** `bin/check_intents` (exit 0 clear, 1 warning, 2 no log) and
+`systemd/check-intents.{service,timer}` (daily user timer for the Apis owner), cited from
+`intents.toml` pre-flight step 2. Apis is a *console* instance (`bin/apis.sh`), so the
+check reads Red's per-instance `latest.log`/`previous.log` rather than journald; the
+`journalctl -u red@<Bot>` case the item originally sketched is `--journal-unit red@<Bot>`
+(plus `--since`), for an instance that runs under `red@.service`. **Remaining:** install
+and enable the user timer on the dev host (`loginctl enable-linger` for the Apis owner),
+per `hosts.md` *Scheduled host jobs*.
+
 ### Merge SeedWasp onto Dronefly
 
 **Recorded 2026-12-25 (corrected the same day). Deferred until well after 0.7, and not
@@ -740,19 +753,30 @@ whether to fold it in or keep the scope explicit):
    ExecStart goes through the monorepo venv because production runs the unreleased set:
    `uv run --directory /home/redbot/dronefly-monorepo dronefly-miner build`. The
    standalone-user form (`uvx dronefly-miner build`) is not the fleet's.
+   **Done 2027-01-02.**
 2. Install and `systemctl enable --now` it on both primary and standby; update `hosts.md`
    (*Keeping it ready*, step 6) and change `failover.toml` `publish.cron` to enable the timer
    instead of copying crontab lines. Delete `~/bin/dronefly-miner.sh` (and the
    `~/bin/dronefly-miner-old.sh` housekeeping item) once the timer is live.
+   **Docs done 2027-01-02** (`hosts.md` *Scheduled host jobs* + steps 3 and 6,
+   `failover.toml` `publish.cron`); **the install on the two hosts and deleting the old
+   `~/bin/dronefly-miner.sh` are open** (operator).
 3. Replace the crontab recipe in `dronefly-miner/README.md` with the unit install (or point
    at `dronefly-bots/systemd/`) and fix its stale `uv` path.
+   **Done 2027-01-02** - and it points at `scripts/dronefly-miner.sh` for a host without the
+   fleet checkout.
 4. Extend `bin/check_standby` with a `taxa.db` age check and/or the timer's enabled state on
    both hosts, so freshness is measured like the rest of the standby.
+   **Done 2027-01-02:** the `jobs` group - `dronefly-miner.timer` enabled on both hosts, the
+   primary's `check-standby.timer` enabled, and `taxa.db` no older than 35 days on both
+   hosts.
 5. Open decisions: how the dev host's `synrg` DB is scheduled (user unit with lingering, a
    `miner@.service` template on `User=%i`, or leave `synrg`'s cron alone); and whether
    `setup.sh` grows a task for this - it deliberately touches no systemd units (`cmd_sync`
    says so), and `setup.sh` is a workspace tool assuming sibling checkouts, so a `setup.sh`
-   task would be a check/report, not the lifecycle mechanism for standalone users.
+   task would be a check/report, not the lifecycle mechanism for standalone users. (The
+   dev host's current `synrg` cron entry is broken anyway: `scripts/dronefly-miner.sh`
+   defaults `REPO_DIR` to `$HOME/dronefly-monorepo`, which moved to `~/work`.)
 
 Note the build is safe to schedule while the bot serves reads: `load_fts_data()` builds
 `taxa.db.building` and `replace()`s `taxa.db` atomically; keep that invariant if the build code

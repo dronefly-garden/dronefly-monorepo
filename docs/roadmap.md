@@ -154,6 +154,15 @@ check; the Apis privileged-intent alert; the `dronefly-doc` documentation and
 screenshot refresh (backlog: *Refresh documentation screenshots and the participant
 guide (later 0.7.x)*); later docs/checklist maintenance.
 
+**0.7.1.dev2 scope (started 2027-01-02): scheduled host jobs and their alarms.** The
+three ops candidates above, as one theme: `dronefly-miner` systemd timer + the `taxa.db`
+age and timer checks in `bin/check_standby`, the weekly `check-standby.timer` on the
+primary, and the Apis privileged-intent alert (`bin/check_intents` +
+`check-intents.timer`). Units and scripts are in `dronefly-bots` (`systemd/`, `bin/`,
+`docs/hosts.md` *Scheduled host jobs*); installing the timers on the hosts is the
+operator's step. The 04:00 backup stays a crontab entry for now. `dev2` is not bumped or
+published yet.
+
 **Parked until after the 0.7.1 release** (revisit then, one at a time):
 `docs/dev-tooling.md` (prek, then coverage with goals, then ruff/nox/dotenv evaluated
 one at a time), `docs/ebirdcog-split.md` (move `ebirdcog` to its own repo so `dronefly`
